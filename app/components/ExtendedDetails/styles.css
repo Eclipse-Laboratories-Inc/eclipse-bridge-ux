@@ -32,11 +32,20 @@
 .route-text {
   background: rgba(255, 255, 255, 0.05);
   color: rgba(255, 255, 255, 0.3);
-  width: 62px;
+  min-width: 62px;
   border-radius: 100px;
   padding: 4px 8px;
 }
 
 .amount-sum {
   padding: 8px 16px;
+}
+
+.fee-breakdown {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 4px 16px 8px;
+}
+
+.fee-row {
+  height: 32px;
 }

@@ -43,7 +43,9 @@ import {
   DEPOSIT_TX_GAS_LIMIT,
   MIN_DEPOSIT_AMOUNT,
   MIN_WITHDRAWAL_AMOUNT,
+  WITHDRAW_TX_FEE,
 } from "../constants";
+import { isBelowRelayerFee } from "@/lib/withdrawFees";
 import { useWallets } from "@/app/hooks/useWallets";
 import { Options } from "@/lib/networkUtils";
 import { EthereumDataContext } from "@/app/context";
@@ -103,6 +105,12 @@ export const DepositContent: React.FC<DepositContentProps> = ({
   const MIN_ACTION_AMOUNT =
     action === Action.Deposit ? MIN_DEPOSIT_AMOUNT : MIN_WITHDRAWAL_AMOUNT;
   const isDepositDisabled = action === Action.Deposit && canDeposit !== true;
+  // The relayer errors a withdrawal whose amount does not cover its fee.
+  const isBelowWithdrawFee =
+    action === Action.Withdraw &&
+    !!gasPrice &&
+    !!amountEther &&
+    isBelowRelayerFee(parseFloat(amountEther as string), gasPrice);
 
   function switchAction() {
     setAmountEther("");
@@ -273,6 +281,9 @@ export const DepositContent: React.FC<DepositContentProps> = ({
     if (parseFloat(amountEther as string) < MIN_ACTION_AMOUNT) {
       return "submit-button disabled";
     }
+    if (isBelowWithdrawFee) {
+      return "submit-button disabled";
+    }
 
     if (parseFloat(amountEther as string) > balanceEther) {
       return "submit-button alarm";
@@ -298,6 +309,9 @@ export const DepositContent: React.FC<DepositContentProps> = ({
     }
     if (parseFloat(amountEther as string) < MIN_ACTION_AMOUNT) {
       return `Min amount ${MIN_ACTION_AMOUNT} ETH`;
+    }
+    if (isBelowWithdrawFee) {
+      return "Amount too low to cover the relayer fee";
     }
 
     if (parseFloat(amountEther as string) > balanceEther) {
@@ -384,7 +398,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
             <ExtendedDetails
               amountEther={amountEther}
               target="Ethereum"
-              feeInEth={0.0000005}
+              feeInEth={WITHDRAW_TX_FEE}
             />
           )}
           {!evmWallet || !solWallet ? (

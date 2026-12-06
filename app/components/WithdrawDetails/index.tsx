@@ -25,6 +25,7 @@ import { useWallets } from "@/app/hooks/useWallets";
 import { Options } from "@/lib/networkUtils";
 import { Loading } from "@/app/components/icons";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
+import { estimateRelayerFeeEth, formatEth, weiToEth } from "@/lib/withdrawFees";
 
 interface TransactionDetailsProps {
   from: "deposit" | "withdraw" | "";
@@ -156,6 +157,19 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
   const [waitingPeriodStatus, setWaitingPeriodStatus] =
     useState<WaitingPeriodState>(WaitingPeriodState.Waiting);
   const ONE_GWEI = BigInt(1_000_000_000);
+
+  // Before the relayer authorizes the withdrawal there is no tx and no fee yet, so
+  // estimate it; after, use the fee_wei the contract deducts on claim.
+  const amountEth = Number(ethAmount ? ethAmount : withdrawAmount);
+  const isFeeEstimate = !tx;
+  const relayerFeeEth: number | null = tx
+    ? weiToEth(tx[0].message.fee_wei)
+    : gasPrice
+      ? estimateRelayerFeeEth(gasPrice)
+      : null;
+  const receiveEth =
+    relayerFeeEth === null ? null : Math.max(amountEth - relayerFeeEth, 0);
+  const usd = (eth: number) => (ethPrice ? `$${(eth * ethPrice).toFixed(2)}` : "");
 
   useEffect(() => {
     if (!tx) return;
@@ -431,8 +445,20 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
         >
           <TxInfo
             name="Withdraw Amount"
-            grayText={`$${ethPrice && (Number(ethAmount ? ethAmount : withdrawAmount) * ethPrice).toFixed(2)}`}
-            greenText={`${Number(ethAmount ? ethAmount : withdrawAmount).toFixed(3)} ETH`}
+            grayText={usd(amountEth)}
+            greenText={`${formatEth(amountEth)} ETH`}
+          />
+
+          <TxInfo
+            name={isFeeEstimate ? "Relayer Fee (est.)" : "Relayer Fee"}
+            grayText={relayerFeeEth === null ? "" : usd(relayerFeeEth)}
+            greenText={relayerFeeEth === null ? "-" : `${formatEth(relayerFeeEth)} ETH`}
+          />
+
+          <TxInfo
+            name={isFeeEstimate ? "You Receive (est.)" : "You Receive"}
+            grayText={receiveEth === null ? "" : usd(receiveEth)}
+            greenText={receiveEth === null ? "-" : `${formatEth(receiveEth)} ETH`}
           />
 
           <TxInfo
