@@ -1,12 +1,12 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { EthereumDataContext } from "@/app/context";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import "./styles.css";
-import { MIN_DEPOSIT_AMOUNT } from "../constants";
-import { useWallets } from "@/app/hooks/useWallets";
+import { MIN_DEPOSIT_AMOUNT, MIN_WITHDRAWAL_AMOUNT } from "../constants";
 import { useNetwork } from "@/app/contexts/NetworkContext";
 import MotionNumber from "motion-number";
+import { estimateRelayerFeeEth, formatEth } from "@/lib/withdrawFees";
 
 export interface ExtendedDetailsProps {
   amountEther: undefined | string | number;
@@ -50,36 +50,98 @@ const GasIcon: React.FC = () => {
   );
 };
 
+const ChevronIcon: React.FC<{ open: boolean }> = ({ open }) => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 12 12"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    style={{
+      transform: open ? "rotate(180deg)" : undefined,
+      transition: "transform 0.2s",
+    }}
+  >
+    <path
+      d="M2.5 4.5L6 8L9.5 4.5"
+      stroke="white"
+      strokeOpacity="0.3"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const formatUsd = (usd: number) => (usd > 0 && usd < 0.01 ? "<$0.01" : `$${usd.toFixed(2)}`);
+
+const FeeRow: React.FC<{
+  label: string;
+  title: string;
+  feeEth: number | null;
+  ethPrice: number | null;
+}> = ({ label, title, feeEth, ethPrice }) => (
+  <div className="fee-row flex flex-row justify-between items-center" title={title}>
+    <span style={{ color: "rgba(255, 255, 255, 0.6)" }}>{label}</span>
+    {feeEth === null || !ethPrice ? (
+      <Skeleton width={120} />
+    ) : (
+      <span className="flex gap-[6px]">
+        <span style={{ color: "rgba(255, 255, 255, 0.3)" }}>
+          {formatUsd(feeEth * ethPrice)}
+        </span>
+        <span className="tgreen">{formatEth(feeEth)} ETH</span>
+      </span>
+    )}
+  </div>
+);
+
 const ExtendedDetails: React.FC<ExtendedDetailsProps> = ({
   amountEther,
   target,
   feeInEth,
 }) => {
   const [gasPrice, ethPrice] = useContext(EthereumDataContext) ?? [null, null];
-  const amountEth =
+  const parsedAmount =
     typeof amountEther === "string" ? parseFloat(amountEther) : amountEther;
-  const { evmWallet, solWallet } = useWallets();
+  const amountEth = parsedAmount && !isNaN(parsedAmount) ? parsedAmount : 0;
   const { waitingPeriod } = useNetwork();
+  const isWithdraw = target === "Ethereum";
+  const minAmount = isWithdraw ? MIN_WITHDRAWAL_AMOUNT : MIN_DEPOSIT_AMOUNT;
+  const hasValidAmount = amountEth >= minAmount;
+
+  // Withdrawals: the relayer fee comes out of the amount on claim.
+  const relayerFeeEth = isWithdraw && gasPrice ? estimateRelayerFeeEth(gasPrice) : null;
+  const receiveEth = isWithdraw
+    ? relayerFeeEth !== null && amountEth > 0
+      ? Math.max(amountEth - relayerFeeEth, 0)
+      : 0
+    : amountEth;
+  const totalFeeEth = relayerFeeEth !== null ? relayerFeeEth + (feeInEth ?? 0) : null;
+  const [showFees, setShowFees] = useState(false);
 
   return (
     <>
       <div className="tx-sum flex flex-col !h-[auto]">
         <div className="route-box flex flex-row justify-between items-center">
           <span style={{ color: "rgba(255, 255, 255, 0.6)" }}>Route</span>
-          <div className="route-text flex items-center justify-between">
-            Eclipse
+          <div className="route-text flex items-center justify-center">
+            {target}
           </div>
         </div>
         <div className="amount-sum flex flex-row justify-between items-center">
           <div className="flex gap-[4px]">
-            <span style={{ color: "rgba(255, 255, 255, 0.3)" }}>Receive</span>
+            <span style={{ color: "rgba(255, 255, 255, 0.3)" }}>
+              {isWithdraw ? "Receive (est.)" : "Receive"}
+            </span>
             <span className="tgreen flex items-center">
               <MotionNumber
-                value={(parseFloat(String(amountEther ?? "0"))
-                  ? parseFloat(String(amountEther ?? "0"))
-                  : 0
-                ).toFixed(3)}
-                format={{ notation: "standard" }}
+                value={isWithdraw ? Number(receiveEth.toFixed(6)) : receiveEth.toFixed(3)}
+                format={
+                  isWithdraw
+                    ? { notation: "standard", maximumFractionDigits: 6 }
+                    : { notation: "standard" }
+                }
                 transition={{
                   y: { type: "spring", duration: 0.65, bounce: 0.25 },
                 }}
@@ -96,24 +158,58 @@ const ExtendedDetails: React.FC<ExtendedDetailsProps> = ({
               </span>
             </div>
             <span style={{ color: "rgba(255, 255, 255, 0.3)" }}>•</span>
-            <div className="flex items-center gap-[4px]">
-              <GasIcon />
-              {feeInEth && ethPrice ? (
-                amountEth && amountEth >= MIN_DEPOSIT_AMOUNT ? (
-                  <>
-                    <span className="tgreen">
-                      ${(feeInEth * ethPrice).toFixed(2)}
-                    </span>
-                  </>
+            {isWithdraw ? (
+              <button
+                type="button"
+                className="flex items-center gap-[4px] cursor-pointer"
+                onClick={() => setShowFees(!showFees)}
+                aria-expanded={showFees}
+                aria-label="Show fee breakdown"
+              >
+                <GasIcon />
+                {totalFeeEth !== null && ethPrice ? (
+                  <span className="tgreen">{formatUsd(totalFeeEth * ethPrice)}</span>
                 ) : (
-                  <span className="gray-text">-</span>
-                )
-              ) : (
-                <Skeleton width={80} />
-              )}
-            </div>
+                  <Skeleton width={50} />
+                )}
+                <ChevronIcon open={showFees} />
+              </button>
+            ) : (
+              <div className="flex items-center gap-[4px]">
+                <GasIcon />
+                {feeInEth && ethPrice ? (
+                  hasValidAmount ? (
+                    <>
+                      <span className="tgreen">
+                        ${(feeInEth * ethPrice).toFixed(2)}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="gray-text">-</span>
+                  )
+                ) : (
+                  <Skeleton width={80} />
+                )}
+              </div>
+            )}
           </div>
         </div>
+        {isWithdraw && showFees && (
+          <div className="fee-breakdown flex flex-col">
+            <FeeRow
+              label="Relayer fee (est.) ⓘ"
+              title="Estimated from the current Ethereum gas price. The relayer sets the actual fee when it processes the withdrawal, and it is deducted from the amount when you claim."
+              feeEth={relayerFeeEth}
+              ethPrice={ethPrice}
+            />
+            <FeeRow
+              label="Eclipse network fee"
+              title="Paid from your Eclipse wallet when you send the withdrawal."
+              feeEth={feeInEth}
+              ethPrice={ethPrice}
+            />
+          </div>
+        )}
       </div>
     </>
   );
