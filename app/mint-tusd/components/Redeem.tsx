@@ -22,13 +22,13 @@ import {
   tokenAddresses,
   tokenOptions,
 } from "../constants/tokens";
+import { useBulkWithdraw } from "../hooks/useBulkWithdraw";
 import { useTokenTransfer } from "../hooks/useTokenTransfer";
-import { useUpdateAtomicRequest } from "../hooks/useUpdateAtomicRequest";
 import { balanceOf } from "../lib/balanceOf";
 import { getRate } from "../lib/getRate";
 import { getRateInQuote } from "../lib/getRateInQuote";
 import { latestRoundData } from "../lib/latestRoundData";
-import { getUserAtomicRequest } from "../lib/userAtomicRequest";
+import { waitForBalance } from "../lib/waitForBalance";
 import { getSolanaBalance } from "../utils/getSolanaBalance";
 import { sanitizeInput } from "../utils/sanitizeInput";
 import { MintTransactionDetails } from "./MintTransactionDetails";
@@ -42,8 +42,8 @@ export function Redeem() {
   ///////////////////////
   // Constants
   ///////////////////////
+  // Largest drop in the vault's rate accepted between the quote and the withdrawal.
   const slippage = 0.005;
-  const deadlineDaysFromNow = 7;
 
   ///////////////////////
   // Hooks
@@ -51,11 +51,10 @@ export function Redeem() {
   const { handleUnlinkWallet } = useDynamicContext();
   const { evmWallet, solWallet } = useWallets();
   const {
-    updateAtomicRequest,
-    approvalState: atomicRequestApprovalState,
-    transactionState: atomicRequestState,
-    setTransactionState: setAtomicRequestState,
-  } = useUpdateAtomicRequest();
+    bulkWithdraw,
+    transactionState: withdrawState,
+    setTransactionState: setWithdrawState,
+  } = useBulkWithdraw();
   const {
     triggerTransactions,
     transactionState: tokenTransferState,
@@ -73,6 +72,10 @@ export function Redeem() {
   > | null>(null);
   const [redeemAmount, setRedeemAmount] = useState<string>("");
   const [receiveAsset, setReceiveAsset] = useState<string>(tokenAddresses[0]);
+  // Waiting for bridged tUSD to land on Ethereum
+  const [arrivalState, setArrivalState] = useState<StepStatus>(
+    StepStatus.NOT_STARTED,
+  );
   const [assetPerTethRate, setAssetPerTethRate] = useState<string>("");
   const [ethPerAssetRate, setEthPerAssetRate] = useState("");
   const [ethPerTethRate, setEthPerTethRate] = useState("");
@@ -96,35 +99,18 @@ export function Redeem() {
   ///////////////////////
   const publicClient = mainnetPublicClient;
 
-  const atomicPrice =
-    (BigInt(assetPerTethRate) *
-      (BigInt(1e18) - parseUnits(slippage.toString(), 18))) /
-    BigInt(1e18);
+  // The vault's rate: USDC (6 decimals) per tUSD. bulkWithdraw pays exactly
+  // this, with no solver discount.
+  const rateAsBigInt = BigInt(assetPerTethRate || 0);
 
   const formattedTokenBalance = formatUnits(BigInt(tethBalance), 6);
-  const atomicPriceAsBigInt = BigInt(atomicPrice);
   const redeemAmountAsBigInt = BigInt(parseUnits(redeemAmount, 6));
 
-  // Withdraw fee
-  const withdrawFeeInTusd =
-    (redeemAmountAsBigInt * parseUnits(slippage.toString(), 6)) / BigInt(1e6);
-  const withdrawFeeInEth =
-    (withdrawFeeInTusd * BigInt(ethPerTethRate)) / BigInt(1e6);
-  const withdrawFeeInUsdAsBigInt =
-    (withdrawFeeInEth) / BigInt(1e8);
-  const withdrawFeeInUsd = Number(formatUnits(withdrawFeeInUsdAsBigInt, 6));
-  console.log(withdrawFeeInUsd, withdrawFeeInTusd, withdrawFeeInEth, withdrawFeeInUsdAsBigInt)
-  const formattedWithdrawFeeInUsd =
-    withdrawFeeInUsd > 0 && withdrawFeeInUsd < 0.01
-      ? "<$0.01"
-      : `$${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(withdrawFeeInUsd)}`;
-
-  // Bridge fee
+  // Bridge fee, paid only when redeeming from Eclipse
+  const bridgeFeeInEth =
+    sourceChain?.value === "eclipse" ? interchainTransferFee : BigInt(0);
   const bridgeFeeInUsdAsBigInt =
-    (interchainTransferFee * BigInt(ethPrice)) / BigInt(1e8);
+    (bridgeFeeInEth * BigInt(ethPrice)) / BigInt(1e8);
   const bridgeFeeInUsd = Number(formatUnits(bridgeFeeInUsdAsBigInt, 18));
   const formattedBridgeFeeInUsd =
     bridgeFeeInUsd > 0 && bridgeFeeInUsd < 0.01
@@ -134,22 +120,8 @@ export function Redeem() {
         maximumFractionDigits: 2,
       }).format(bridgeFeeInUsd)}`;
 
-  // Total fees
-  const totalFeesInEth = withdrawFeeInEth + interchainTransferFee;
-  /*
-  const totalFeesInUsdAsBigInt =
-    (totalFeesInEth * BigInt(ethPrice)) / BigInt(1e8);
-    */
-  const totalFeesInUsdAsBigInt =
-    ((interchainTransferFee * BigInt(ethPrice)) / BigInt(1e8)) + (withdrawFeeInTusd * BigInt(1e12));
-  const totalFeesInUsd = Number(formatUnits(totalFeesInUsdAsBigInt, 18));
-  const formattedTotalFeesInUsd =
-    totalFeesInUsd > 0 && totalFeesInUsd < 0.01
-      ? "<$0.01"
-      : `$${new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(totalFeesInUsd)}`;
+  // Total fees: the bridge fee is the only one
+  const formattedTotalFeesInUsd = formattedBridgeFeeInUsd;
 
   const isOverBalance = BigInt(tethBalance) < redeemAmountAsBigInt;
 
@@ -180,8 +152,8 @@ export function Redeem() {
 
   // Receive amount
   const receiveAmountAsBigInt =
-    atomicPriceAsBigInt > BigInt(0)
-      ? (redeemAmountAsBigInt * atomicPriceAsBigInt) / BigInt(1e6)
+    rateAsBigInt > BigInt(0)
+      ? (redeemAmountAsBigInt * rateAsBigInt) / BigInt(1e6)
       : redeemAmountAsBigInt;
   const formattedReceiveAmount = formatUnits(receiveAmountAsBigInt, 6);
 
@@ -220,20 +192,23 @@ export function Redeem() {
         status: tokenTransferState,
       },
       {
-        title: "2. Approving Withdraw",
-        status: atomicRequestApprovalState,
+        title: "2. tUSD arriving on Ethereum",
+        status: arrivalState,
       },
       {
-        title: `3. Requesting Withdraw`,
-        status: atomicRequestState,
-        link: `https://etherscan.io/tx/${depositTxHash}`,
+        title: `3. Withdrawing ${depositAssetLabel ?? ""}`,
+        status: withdrawState,
+        link: depositTxHash
+          ? `https://etherscan.io/tx/${depositTxHash}`
+          : undefined,
       },
     ];
   }, [
-    atomicRequestApprovalState,
-    atomicRequestState,
+    arrivalState,
+    depositAssetLabel,
     depositTxHash,
     tokenTransferState,
+    withdrawState,
   ]);
 
   ///////////////////////
@@ -388,7 +363,8 @@ export function Redeem() {
       setDepositTxHash("");
       setCurrentTx(null);
       setTransactionState(StepStatus.NOT_STARTED);
-      setAtomicRequestState(StepStatus.NOT_STARTED);
+      setArrivalState(StepStatus.NOT_STARTED);
+      setWithdrawState(StepStatus.NOT_STARTED);
     }, 100);
   }
 
@@ -404,74 +380,60 @@ export function Redeem() {
     try {
       setIsModalOpen(true);
 
-      // Make the swap (this step takes up to 24 hours)
-      const deadlineInSec = BigInt(
-        Math.floor(Date.now() / 1000) + deadlineDaysFromNow * 24 * 60 * 60,
-      );
-      const offerAmount = parseUnits(redeemAmount, 6);
-
       if (!evmAddress) throw new Error("No EVM address found");
-      if (!publicClient) throw new Error("No public client found");
+      if (!walletClient) throw new Error("No Ethereum wallet client found");
 
-      // Bridge tETH from Eclipse to Ethereum.
-      // Skip this step if the source chain is Ethereum and mark as complete.
-      // It may make more sense to just not show this step instead of marking it
-      // as complete but this would be hard to track in the transaction modal
-      // which doesn't always have the proper context to do that, so we'll just
-      // mark it as complete.
+      // tUSD has 6 decimals on both Eclipse and Ethereum.
+      const shareAmount = parseUnits(redeemAmount, 6);
+
+      // Steps 1 and 2: bridge tUSD from Eclipse and wait for it on Ethereum.
+      // From Ethereum both are marked complete, so the modal keeps its shape.
       if (sourceChain?.value === "eclipse") {
+        const balanceBefore = await balanceOf({
+          tokenAddress: tusdEvmTokenAddress,
+          userAddress: evmAddress,
+          publicClient,
+        });
         try {
-          await triggerTransactions(parseUnits(redeemAmount, 6).toString());
+          await triggerTransactions(shareAmount.toString());
         } catch (e) {
           setTransactionState(StepStatus.FAILED);
           throw e;
         }
+        setArrivalState(StepStatus.LOADING);
+        try {
+          await waitForBalance({
+            tokenAddress: tusdEvmTokenAddress,
+            userAddress: evmAddress,
+            minimum: balanceBefore + shareAmount,
+            publicClient,
+          });
+          setArrivalState(StepStatus.COMPLETED);
+        } catch (e) {
+          setArrivalState(StepStatus.FAILED);
+          throw e;
+        }
       } else {
         setTransactionState(StepStatus.COMPLETED);
+        setArrivalState(StepStatus.COMPLETED);
       }
 
-      try {
-        // Check if the atomic request already exists.
-        // If it does, skip the updateAtomicRequest step.
-        // This is to prevent the user from triggering the request multiple times.
-        const pendingAtomicRequest = await getUserAtomicRequest(
-          {
-            userAddress: evmAddress,
-            offerAddress: tusdEvmTokenAddress,
-            wantAddress: receiveAsset as `0x${string}`,
-          },
-          { publicClient },
-        );
-        const {
-          atomicPrice: pendingAtomicPrice,
-          offerAmount: pendingOfferAmount,
-        } = pendingAtomicRequest;
-        const atomicRequestAlreadyExists =
-          pendingAtomicPrice === atomicPrice &&
-          pendingOfferAmount === offerAmount;
-
-        if (!atomicRequestAlreadyExists) {
-          const txHash = await updateAtomicRequest(
-            {
-              offer: tusdEvmTokenAddress,
-              want: receiveAsset as `0x${string}`,
-              userRequest: {
-                deadline: deadlineInSec,
-                atomicPrice,
-                offerAmount,
-                inSolve: false,
-              },
-            },
-            { publicClient, walletClient },
-          );
-        } else {
-          setAtomicRequestState(StepStatus.LOADING);
-        }
-      } catch (error) {
-        setAtomicRequestState(StepStatus.FAILED);
-        throw error;
-      }
+      // Step 3: withdraw from the vault at its current rate, refusing to pay
+      // out less than the slippage allows.
+      const asset = receiveAsset as `0x${string}`;
+      const rate = await getRateInQuote({ quote: asset }, { publicClient });
+      const expectedAssets = (shareAmount * rate) / BigInt(1e6);
+      const minimumAssets =
+        (expectedAssets * BigInt(Math.round((1 - slippage) * 10_000))) /
+        BigInt(10_000);
+      const txHash = await bulkWithdraw(
+        { asset, shareAmount, minimumAssets, account: evmAddress },
+        { publicClient, walletClient },
+      );
+      setDepositTxHash(txHash);
+      setCurrentTx({ hash: txHash, status: "completed" });
     } catch (error) {
+      console.error("Redeem failed", error);
       setDepositTxHash("");
       setCurrentTx(null);
     }
@@ -555,8 +517,7 @@ export function Redeem() {
         />
         <RedeemSummaryCard
           depositAsset={receiveAsset}
-          exchangeRate={atomicPrice.toString()}
-          withdrawFee={formattedWithdrawFeeInUsd}
+          exchangeRate={rateAsBigInt.toString()}
           bridgeFee={formattedBridgeFeeInUsd}
           totalFees={formattedTotalFeesInUsd}
           slippage={slippage.toString()}

@@ -43,7 +43,7 @@ export function useTokenTransfer() {
   const triggerTransactions = useCallback(
     async (amount: string) => {
       if (!solWallet || !evmWallet) {
-        return;
+        throw new Error("Connect both your Eclipse and Ethereum wallets to bridge.");
       }
 
       setTransactionState(StepStatus.AWAITING_SIGNATURE);
@@ -83,7 +83,7 @@ export function useTokenTransfer() {
               solWallet?.connector as SolanaWalletConnector
             ).getSigner();
             if (!signer) {
-              return 1;
+              throw new Error("Could not get a signer for the Eclipse wallet.");
             }
             const signedTx = await signer.signTransaction(tx.transaction);
             const txId = await connection.sendRawTransaction(

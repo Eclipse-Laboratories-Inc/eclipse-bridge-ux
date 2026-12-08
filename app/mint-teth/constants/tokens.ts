@@ -21,6 +21,13 @@ export const tokenOptions: SelectOption[] = [
   */
 ];
 
+// Redeem pays out through Teller.bulkWithdraw, which can only pay what the vault
+// holds. The vault keeps its liquidity in WETH (it held 0.73 weETH against
+// ~276 weETH worth of shares in December 2026), so WETH is the only option.
+export const redeemTokenOptions: SelectOption[] = tokenOptions.filter(
+  (token) => token.label === "WETH",
+);
+
 export const chainOptions: SelectOption[] = [
   { value: "eclipse", label: "Eclipse", imageSrc: "/eclipse.png" },
   { value: "ethereum", label: "Ethereum", imageSrc: "/eth.png" },

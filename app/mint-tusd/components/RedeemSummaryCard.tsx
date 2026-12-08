@@ -8,7 +8,6 @@ import { Tooltip } from "./Tooltip";
 interface RedeemSummaryCardProps {
   depositAsset: string;
   exchangeRate: string;
-  withdrawFee: string;
   totalFees: string;
   bridgeFee: string;
   slippage: string;
@@ -17,7 +16,6 @@ interface RedeemSummaryCardProps {
 export function RedeemSummaryCard({
   depositAsset,
   exchangeRate,
-  withdrawFee,
   totalFees,
   bridgeFee,
   slippage,
@@ -41,8 +39,8 @@ export function RedeemSummaryCard({
           <p className="green-mint-text-sm">{totalFees}</p>
         </div>
         <div className="redeem-summary-item flex items-center">
-          <p className="standard-text">Slippage</p>
-          <Tooltip text="Fees are used to pay for gas and slippage costs incurred by solvers. This fee is already applied in the receive amount." />
+          <p className="standard-text">Max Slippage</p>
+          <Tooltip text="If the vault's rate drops by more than this before your withdrawal goes through, it fails instead of paying out less." />
         </div>
         <div className="redeem-summary-item">
           <p className="green-mint-text-sm">
@@ -57,11 +55,11 @@ export function RedeemSummaryCard({
           <p className="green-mint-text-sm">{bridgeFee}</p>
         </div>
         <div className="redeem-summary-item">
-          <p className="standard-text">Deadline</p>
-          <Tooltip text="Time past which the order will automatically expire and cancel." />
+          <p className="standard-text">Arrives</p>
+          <Tooltip text="Withdrawn directly from the vault on Ethereum in one transaction, with no solver to wait for." />
         </div>
         <div className="redeem-summary-item">
-          <p className="green-mint-text-sm">7 Days</p>
+          <p className="green-mint-text-sm">Right away</p>
         </div>
       </div>
       <div className="border-t border-[#252525] flex justify-center gap-1 items-center p-3">
