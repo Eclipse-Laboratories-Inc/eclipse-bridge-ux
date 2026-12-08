@@ -15,7 +15,7 @@ import { NucleusTransaction, RawNucleusTransaction } from "../types";
  * - Fetches transactions from the Nucleus API for pending, fulfilled, and cancelled statuses
  * - Only returns transactions matching the connected EVM wallet address
  * - Automatically refetches when the wallet address changes
- * - Uses the NUCLEUS_API_URL environment variable for the API endpoint
+ * - Uses NEXT_PUBLIC_NUCLEUS_API_URL for the API endpoint, defaulting to the public Nucleus API
  *
  * @example
  * ```tsx
@@ -35,6 +35,9 @@ import { NucleusTransaction, RawNucleusTransaction } from "../types";
  * }
  * ```
  */
+// Public API; NEXT_PUBLIC_NUCLEUS_API_URL can point elsewhere.
+const DEFAULT_NUCLEUS_API_URL = "https://api.nucleusearn.io/prod";
+
 export function useTransactions() {
   // Hooks
   const { evmWallet } = useWallets();
@@ -50,9 +53,13 @@ export function useTransactions() {
   // Fetch data
   useEffect(() => {
     async function fetchTransactions() {
+      if (!evmAddress) {
+        setTransactions([]);
+        return;
+      }
       try {
         setIsLoading(true);
-        const baseUrl = process.env.NEXT_PUBLIC_NUCLEUS_API_URL || "";
+        const baseUrl = (process.env.NEXT_PUBLIC_NUCLEUS_API_URL || DEFAULT_NUCLEUS_API_URL).replace(/\/+$/, "");
         const method = "unfulfilled";
         const chainId = 1;
         const statuses = ["pending", "fulfilled", "cancelled"];
@@ -62,10 +69,15 @@ export function useTransactions() {
         const transactions = (
           await Promise.all(
             statuses.map(async (status) => {
-              const apiUrl = `${baseUrl}/${method}?vaultAddress=${boringVaultAddress}&chainId=${chainId}&status=${status}&user=${evmAddress}`;
+              // Filter by user on the server: without it the API returns only the
+              // vault's latest requests, which may not include this user's.
+              const apiUrl = `${baseUrl}/${method}?vaultAddress=${boringVaultAddress}&chainId=${chainId}&status=${status}&user=${evmAddress}&limit=100`;
               const responseAsJson = await fetch(apiUrl);
+              if (!responseAsJson.ok) {
+                throw new Error(`Nucleus API answered ${responseAsJson.status}`);
+              }
               const response = (await responseAsJson.json()).data as RawNucleusTransaction[];
-              return response.map(convertRawTransactionToTransaction).filter((tx) => tx.user === evmAddress);
+              return response.map(convertRawTransactionToTransaction).filter((tx) => tx.user.toLowerCase() === evmAddress.toLowerCase());
             })
           )
         )
