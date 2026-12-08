@@ -79,7 +79,15 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
       const balSol  = await getTokenBalance(tokens.SOL.mint , solWallet?.address || "")
       const balTeth  = await getTokenBalance(tokens.tETH.mint , solWallet?.address || "")
 
-      const [tethPrice, solPrice] = await fetchTokenPrice()
+      // A price that fails to load keeps its last value; it must not hold back the balances.
+      const [tethPrice, solPrice] = await Promise.all(
+        [tokens.tETH.mint, tokens.SOL.mint].map((mint) =>
+          fetchTokenPrice(mint).catch((e) => {
+            console.error("Could not load a Gas Station token price", e);
+            return undefined;
+          }),
+        ),
+      );
 
       setTokens((prevTokens) => ({
           ...prevTokens,
@@ -90,14 +98,14 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
           SOL: {
             ...prevTokens.SOL,
             balance: BigInt(balSol || 0),
-            price: Number(solPrice) 
+            price: solPrice ?? prevTokens.SOL.price
           },
           tETH: {
             ...prevTokens.tETH,
             balance: BigInt(balTeth || 0),
-            price: Number(tethPrice) 
+            price: tethPrice ?? prevTokens.tETH.price
           }
-        })); 
+        }));
     }
 
     const fetchFeeInfo = async () => {

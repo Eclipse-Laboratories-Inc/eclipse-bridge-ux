@@ -8,7 +8,6 @@ import { Suspense } from "react";
 import { WagmiProvider } from "@/app/providers/wagmiProvider";
 import { DynamicProvider } from "@/app/providers/DynamicProvider";
 import { WalletFilterProvider } from "@/app/providers/WalletFilterProvider";
-import { GasProviders } from "@/app/providers/GasProviders";
 import { ErrorBoundary } from "@/app/components/ErrorBoundary";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -16,22 +15,27 @@ const ibmPlexSans = IBM_Plex_Sans({
   weight: ["400", "500", "600", "700"],
 });
 
-export default function ClientLayout({ children }: { children: React.ReactNode }) {
+export default function ClientLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const passGlobalLayout = pathname === "/gas-station";
   if (passGlobalLayout) {
+    // The Gas Station layout brings its own Dynamic setup and providers.
     return (
-      <WagmiProvider>
-        {() => {
-          return (
-            <GasProviders>
-              <ErrorBoundary>
-                <body className={ibmPlexSans.className}>{children}</body>
-              </ErrorBoundary>
-            </GasProviders>
-          );
-        }}
-      </WagmiProvider>
+      <html lang="en">
+        <head>
+          <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0"
+          />
+        </head>
+        <body className={ibmPlexSans.className}>
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </body>
+      </html>
     );
   }
 
