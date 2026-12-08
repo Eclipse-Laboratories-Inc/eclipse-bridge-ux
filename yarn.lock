@@ -4572,20 +4572,20 @@
   resolved "https://registry.npmjs.org/@radix-ui/rect/-/rect-1.1.0.tgz"
   integrity sha512-A9+lCBZoaMJlVKcRBz2YByCG+Cp2t6nAnMnNba+XiWxnj6r4JUFqfsgwocMBZU9LPtdxC6wB56ySYpc7LQIoJg==
 
-"@relayprotocol/relay-kit-hooks@6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-kit-hooks/-/relay-kit-hooks-6.0.0.tgz#3167e52278e785007fae52c1569d4d30f622a673"
-  integrity sha512-GUQMbcXr4qqf2UWoKmiWnEaMmvObjZt15jhIUZuVZhMrL7Fya5mt28ob7F9KSGZ1mtDhjUSUQB0Xorm72+psGg==
+"@relayprotocol/relay-kit-hooks@7.1.3":
+  version "7.1.3"
+  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-kit-hooks/-/relay-kit-hooks-7.1.3.tgz#54ab73aadff1b58076e68f1175f9c6dc73c0c539"
+  integrity sha512-yDfIiNWN9hU4W7vOUvyK9KUHe80u9/7h20sRZKQZAFPFEUtnwEz2394WfgVfTLXw2b4wGYEzEVTpTc78/oRcUw==
   dependencies:
-    "@relayprotocol/relay-sdk" "8.0.4"
+    "@relayprotocol/relay-sdk" "9.0.3"
     "@types/react" "^19.0.0"
     "@types/react-dom" "^19.0.0"
-    axios "^1.7.2"
+    axios "^1.20.0"
 
-"@relayprotocol/relay-kit-ui@12.0.6":
-  version "12.0.6"
-  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-kit-ui/-/relay-kit-ui-12.0.6.tgz#4b043df5c8c84456abaed5c70f96e13d96361836"
-  integrity sha512-cXGRgRbEpbaFlTDJmEmsyThxyNwqB/DRVngXsVbSPiulFm2UsBA4MjAmBxSLA/xO4Kcpb+/ZaPj0S5Ll1oq2KA==
+"@relayprotocol/relay-kit-ui@13.0.4":
+  version "13.0.4"
+  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-kit-ui/-/relay-kit-ui-13.0.4.tgz#06f0dd36a0daf42fcc966efec8dc37aa696db0b8"
+  integrity sha512-pJtLblKSdtEAdX8szBoahWbWAYQ7gmj3apEstclfnZuUMM8S1Qg8LSHVWnEEZVHQ4aWH8FKKdTYAqYzPBkwc8A==
   dependencies:
     "@fortawesome/fontawesome-svg-core" "^6.5.2"
     "@fortawesome/free-solid-svg-icons" "^6.5.2"
@@ -4600,9 +4600,9 @@
     "@radix-ui/react-toggle-group" "^1.1.0"
     "@radix-ui/react-tooltip" "^1.0.7"
     "@radix-ui/react-visually-hidden" "^1.1.2"
-    "@relayprotocol/relay-kit-hooks" "6.0.0"
-    "@relayprotocol/relay-sdk" "8.0.4"
-    axios "^1.7.2"
+    "@relayprotocol/relay-kit-hooks" "7.1.3"
+    "@relayprotocol/relay-sdk" "9.0.3"
+    axios "^1.20.0"
     class-variance-authority "^0.7.0"
     clsx "^2.1.0"
     dayjs "^1.11.11"
@@ -4611,20 +4611,19 @@
     tailwind-merge "^3.0.0"
     usehooks-ts "^3.1.0"
 
-"@relayprotocol/relay-sdk@8.0.4":
-  version "8.0.4"
-  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-sdk/-/relay-sdk-8.0.4.tgz#6a78bdbe55f5fb63ac91778757c03bcc89a2ff12"
-  integrity sha512-vnUB2U37BWTdXNnE09SxeqF/qcGbhdIFLHNQmjMPIe7ebwn/wggqJTbO79aJJ9hVH5f8ow2SKbem4ZdYRm9oIA==
+"@relayprotocol/relay-sdk@9.0.3":
+  version "9.0.3"
+  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-sdk/-/relay-sdk-9.0.3.tgz#8d5d368d909548434b3c47f8a9e5d0313e24ed7e"
+  integrity sha512-LRRDso0ZCLbJUpQxP235S6+AGQX2Y2lYWyC6olx0U5DMFnXHniyKaif7qNTQwJj65axmDCkbYcUdao1Ryjck3w==
   dependencies:
-    axios "^1.6.5"
+    axios "^1.20.0"
 
-"@relayprotocol/relay-svm-wallet-adapter@22.0.4":
-  version "22.0.4"
-  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-svm-wallet-adapter/-/relay-svm-wallet-adapter-22.0.4.tgz#df50f1806249da6bd455df7488a7711da93158fa"
-  integrity sha512-C89DQ1Ovmditc3J0xWMc11cPdTyx+EgykDBofrxtD5372cLx/WuNGOFpRgwBYyL+6pF1EQvpemqctO2MXFWrKA==
+"@relayprotocol/relay-svm-wallet-adapter@23.0.7":
+  version "23.0.7"
+  resolved "https://registry.yarnpkg.com/@relayprotocol/relay-svm-wallet-adapter/-/relay-svm-wallet-adapter-23.0.7.tgz#d1aed247ffdad4dcb9ffda8adfd67151a1934c7e"
+  integrity sha512-LB87LBZUCA+U+NP2n9Xe5yXaKHhllNvlWHfPl0McLBj+QI+SHnC7MBHA4O7wcqDp2+bJQpJY73C5rLKNMqpadA==
   dependencies:
     "@types/node" "^22.5.4"
-    axios "^1.6.5"
 
 "@reown/appkit-common@1.7.8":
   version "1.7.8"
@@ -7773,7 +7772,16 @@ axios@^1.18.0:
     https-proxy-agent "^5.0.1"
     proxy-from-env "^2.1.0"
 
-axios@^1.6.0, axios@^1.6.5, axios@^1.7.2:
+axios@^1.20.0:
+  version "1.22.0"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.22.0.tgz#eeeb6dac0acfb33ad66680b68ab443f7a9b47f47"
+  integrity sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==
+  dependencies:
+    follow-redirects "^1.16.2"
+    form-data "^4.0.6"
+    https-proxy-agent "^5.0.1"
+
+axios@^1.6.0:
   version "1.7.7"
   resolved "https://registry.npmjs.org/axios/-/axios-1.7.7.tgz"
   integrity sha512-S4kL7XrjgBmvdGut0sN3yJxqYzrDOnivkBiN0OFs6hLiUam3UPvswUo0kqGyhqUZGEOytHyumEdXsAkgCOUf3Q==
@@ -10108,6 +10116,11 @@ follow-redirects@^1.16.0:
   version "1.16.2"
   resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.2.tgz#a233160dd1bc9b16cbbab43709e6adc7cc941c8c"
   integrity sha512-/kVP2U8z596Ia0gwFrwyIeo74ta5aVmSeU1FfAUMAmcEP5EP7zydmag3SLiN64NaRKef3lxsq7i/g7ltJQDGow==
+
+follow-redirects@^1.16.2:
+  version "1.16.3"
+  resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.3.tgz#62b60932427f616327014a5e401e8fc5e9027e9b"
+  integrity sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==
 
 for-each@^0.3.3:
   version "0.3.3"
