@@ -1,4 +1,5 @@
 import { useWallets } from "@/app/hooks";
+import { quoteBridgeFeeToEthereum } from "@/lib/hyperlaneFee";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
 import { ProviderType } from "@hyperlane-xyz/sdk";
 import { Connection } from "@solana/web3.js";
@@ -23,16 +24,14 @@ export function useTokenTransfer() {
           (token) =>
             token.chainName === "eclipsemainnet" && token.symbol === "tUSD",
         );
-        console.log(originToken, "origin");
-        if (!originToken || !solWallet?.address) {
+        if (!originToken) {
           return;
         }
-        const fee = await warpCore.getInterchainTransferFee({
+        const fee = await quoteBridgeFeeToEthereum(
+          warpCore,
           originToken,
-          destination: "ethereum",
-          sender: solWallet?.address,
-        }); // 9 decimals
-        console.log("interrr", fee);
+          solWallet?.address,
+        ); // 9 decimals
         setInterchainTransferFee(fee.amount * BigInt(1e9));
       } catch (error) {
         // Thrown from an effect, this would only surface as an unhandled rejection.
@@ -58,16 +57,14 @@ export function useTokenTransfer() {
         const destination = "ethereum";
         const recipient = evmWallet.address;
         const originToken = warpCore.tokens[0];
-        console.log("tokens", warpCore.tokens);
         const sender = solWallet.address;
         const originTokenAmount = originToken.amount(amount);
-        console.log("origin token", originToken, originTokenAmount);
 
-        const fee = await warpCore.getInterchainTransferFee({
+        const fee = await quoteBridgeFeeToEthereum(
+          warpCore,
           originToken,
-          destination: "ethereum",
           sender,
-        }); // 9 decimals
+        ); // 9 decimals
         setInterchainTransferFee(fee.amount * BigInt(1e9));
 
         // Get transactions
