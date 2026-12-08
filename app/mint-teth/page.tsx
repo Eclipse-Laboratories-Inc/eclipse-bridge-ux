@@ -9,7 +9,6 @@ import { Header } from "../components/Header";
 import { TosClickwrap } from "../components/TosClickwrap";
 import MintAndRedeem from "./components/MintAndRedeem";
 import { Sidebar } from "../components/Sidebar";
-import { TransactionProvider } from "../components/TransactionPool";
 import { WalletClientContext } from "../context";
 import { useWalletClient } from "../hooks";
 import { Options } from "@/lib/networkUtils";
@@ -26,40 +25,38 @@ export default function Main() {
     <EthereumDataProvider chain={selectedOption}>
       <NetworkProvider selectedOption={selectedOption} setSelectedOption={setSelectedOption}>
         <WalletClientContext.Provider value={walletClient}>
-          <TransactionProvider>
-            <SkeletonTheme baseColor="#FFFFFF0A" highlightColor="#FFFFFF26">
-              <div
-                className="flex items-center text-white flex-col justify-between"
-                id="main-content"
-                style={{
-                  background: "black",
-                  transition: "filter 300ms var(--ease-out-quad)",
-                  height: "100%",
-                }}
-              >
-                <Header isExtended={isSidebar} />
-                <TosClickwrap />
-                <div className="flex flex-row w-full items-center" style={{ height: "100%" }}>
-                  <Sidebar isExtended={isSidebar} setIsExtended={setIsSidebar} />
-                  <div className="flex flex-col items-center" style={{ gap: "13px", flexGrow: "1" }}>
-                    <div className="main-content flex flex-col gap-2 items-center">
-                      <MintAndRedeem />
-                    </div>
+          <SkeletonTheme baseColor="#FFFFFF0A" highlightColor="#FFFFFF26">
+            <div
+              className="flex items-center text-white flex-col justify-between"
+              id="main-content"
+              style={{
+                background: "black",
+                transition: "filter 300ms var(--ease-out-quad)",
+                height: "100%",
+              }}
+            >
+              <Header isExtended={isSidebar} />
+              <TosClickwrap />
+              <div className="flex flex-row w-full items-center" style={{ height: "100%" }}>
+                <Sidebar isExtended={isSidebar} setIsExtended={setIsSidebar} />
+                <div className="flex flex-col items-center" style={{ gap: "13px", flexGrow: "1" }}>
+                  <div className="main-content flex flex-col gap-2 items-center">
+                    <MintAndRedeem />
                   </div>
                 </div>
-                <Footer />
               </div>
-              <ToastContainer
-                autoClose={3000}
-                closeOnClick={true}
-                hideProgressBar={true}
-                position={"top-center"}
-                toastStyle={{ backgroundColor: "transparent" }}
-                className={"!w-auto"}
-                limit={3}
-              />
-            </SkeletonTheme>
-          </TransactionProvider>
+              <Footer />
+            </div>
+            <ToastContainer
+              autoClose={3000}
+              closeOnClick={true}
+              hideProgressBar={true}
+              position={"top-center"}
+              toastStyle={{ backgroundColor: "transparent" }}
+              className={"!w-auto"}
+              limit={3}
+            />
+          </SkeletonTheme>
         </WalletClientContext.Provider>
       </NetworkProvider>
     </EthereumDataProvider>
