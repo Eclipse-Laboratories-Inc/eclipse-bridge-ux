@@ -1,6 +1,7 @@
 import { useWalletFilter } from "@/app/hooks/useWalletContext";
 import { convertRelayChainToDynamicNetwork } from "@/lib/relay";
 import { isDynamicEclipseNetworkId } from "@/lib/isDynamicEclipseNetworkId";
+import { patchSolanaDisconnect } from "@/lib/patchSolanaDisconnect";
 import { BitcoinWalletConnectors } from "@dynamic-labs/bitcoin";
 import { SolanaWalletConnectors } from "@dynamic-labs/solana";
 import { ETHERSCAN_TESTNET_URL } from "../components/constants";
@@ -106,6 +107,8 @@ const cssOverrides = `
       background-color: #4779ff!important;
   }
 `;
+
+patchSolanaDisconnect();
 
 export const eclipseWallets = [
   "backpacksol",
