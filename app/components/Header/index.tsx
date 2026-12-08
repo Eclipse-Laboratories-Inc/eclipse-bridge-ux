@@ -5,7 +5,10 @@ import { ProfileAvatar } from "./ProfileAvatar";
 
 export const Header: React.FC<{ isExtended: boolean }> = ({ isExtended }) => {
   return (
-    <header className="header w-full bg-black text-green-500 flex items-center justify-between border-b border-white border-opacity-10">
+    // relative z-10: on short screens a tall page (the Mint card) is centred
+    // in a column that overflows up over the header and would swallow clicks
+    // on the wallet button.
+    <header className="header relative z-10 w-full bg-black text-green-500 flex items-center justify-between border-b border-white border-opacity-10">
       <div
         className="ecl-logo flex items-center space-x-2"
         style={{ width: isExtended ? "215px" : "66px" }}
