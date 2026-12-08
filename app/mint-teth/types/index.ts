@@ -31,6 +31,9 @@ export interface NucleusTransaction {
   wantAmountRec: string;
   createdTransactionHash: string;
   endingTransactionHash: string;
+  // Set for a mint or redeem read from the chain (/api/mint-activity) rather
+  // than a Nucleus AtomicQueue request: a single transaction, already final.
+  onchainKind?: "mint" | "redeem";
 }
 
 export interface RawNucleusTransaction {
