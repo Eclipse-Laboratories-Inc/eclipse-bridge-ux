@@ -1,4 +1,5 @@
 import { useWalletClient, useWallets } from "@/app/hooks";
+import { mainnetPublicClient } from "@/lib/mainnetPublicClient";
 import {
   DynamicConnectButton,
   useDynamicContext,
@@ -9,15 +10,12 @@ import {
   Account,
   Address,
   Chain,
-  createPublicClient,
   formatUnits,
-  http,
   parseUnits,
   PublicClient,
   Transport,
   WalletClient,
 } from "viem";
-import { mainnet, sepolia } from "viem/chains";
 import {
   chainOptions,
   tethEvmTokenAddress,
@@ -97,13 +95,7 @@ export function Redeem() {
   ///////////////////////
   // Derived values
   ///////////////////////
-  const publicClient = createPublicClient({
-    chain: mainnet,
-    transport: http(
-      "https://empty-responsive-patron.quiknode.pro/91dfa8475605dcdec9afdc8273578c9f349774a1/",
-    ),
-    cacheTime: 0,
-  });
+  const publicClient = mainnetPublicClient;
 
   const atomicPrice =
     (BigInt(assetPerTethRate) *

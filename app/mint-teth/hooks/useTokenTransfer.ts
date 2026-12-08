@@ -33,8 +33,8 @@ export function useTokenTransfer() {
         }); // 9 decimals
         setInterchainTransferFee(fee.amount * BigInt(1e9));
       } catch (error) {
+        // Thrown from an effect, this would only surface as an unhandled rejection.
         console.error("Error fetching interchain transfer fee:", error);
-        throw error;
       }
     }
     fetchFee();

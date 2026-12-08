@@ -3,6 +3,7 @@ import {
   composeEtherscanUrl,
   useNetwork,
 } from "@/app/contexts/NetworkContext";
+import { mainnetPublicClient } from "@/lib/mainnetPublicClient";
 import { useWalletClient, useWallets } from "@/app/hooks";
 import { generateTxObjectForDetails } from "@/lib/activityUtils";
 import { solanaToBytes32 } from "@/lib/solanaUtils";
@@ -19,10 +20,8 @@ import {
   Account,
   Address,
   Chain,
-  createPublicClient,
   erc20Abi,
   formatUnits,
-  http,
   parseEther,
   parseUnits,
   Transport,
@@ -94,13 +93,7 @@ export function Mint() {
   ///////////////////////
   // Derived values
   ///////////////////////
-  const publicClient = createPublicClient({
-    chain: mainnet,
-    transport: http(
-      "https://empty-responsive-patron.quiknode.pro/91dfa8475605dcdec9afdc8273578c9f349774a1/",
-    ),
-    cacheTime: 0,
-  });
+  const publicClient = mainnetPublicClient;
   const formattedTokenBalance = formatUnits(tokenBalanceAsBigInt, 6);
   const depositAmountAsBigInt = parseUnits(depositAmount, 6);
   const exchangeRateAsBigInt = BigInt(assetPerTusdRate);
