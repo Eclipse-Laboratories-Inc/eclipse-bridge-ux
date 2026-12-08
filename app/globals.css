@@ -263,6 +263,12 @@ button[aria-label="Multi wallet dropdown"]:not(:hover) .fa-chevron-down {
   font-family: 'IBM Plex Sans', sans-serif !important;
 }
 
+/* Our Tailwind preflight sets `input { color: inherit }` outside any layer, which
+   beats the kit's layered input color and leaves search text dark on the dark modal. */
+.relay-kit-reset input {
+  color: var(--relay-colors-input-color);
+}
+
 .relay-text_text-default.relay-font_body.relay-fw_500.relay-fs_14px {
   color: rgba(255, 255, 255, 0.60) !important;
   font-weight: 500 !important;
