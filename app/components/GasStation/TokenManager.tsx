@@ -64,12 +64,18 @@ const initialTokens: Record<string, Token> = {
 
 export interface TManagerType {
   tokens: Record<string, Token>; 
+  // USD price of ETH, the token the Gas Station pays out
+  ethPrice?: number;
 }
+
+// Relay's address for native ETH on Eclipse
+const NATIVE_ETH_ADDRESS = "11111111111111111111111111111111";
 
 export const TokenManagerContext = createContext<TManagerType | undefined>(undefined);
 
 export const TMProvider = ({ children } : { children: ReactNode}) => {
   const [tokens, setTokens] = useState(initialTokens);
+  const [ethPrice, setEthPrice] = useState<number>();
   const { solWallet } = useWallets(); 
 
   useEffect(() => {
@@ -80,8 +86,8 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
       const balTeth  = await getTokenBalance(tokens.tETH.mint , solWallet?.address || "")
 
       // A price that fails to load keeps its last value; it must not hold back the balances.
-      const [tethPrice, solPrice] = await Promise.all(
-        [tokens.tETH.mint, tokens.SOL.mint].map((mint) =>
+      const [tethPrice, solPrice, nativeEthPrice] = await Promise.all(
+        [tokens.tETH.mint, tokens.SOL.mint, NATIVE_ETH_ADDRESS].map((mint) =>
           fetchTokenPrice(mint).catch((e) => {
             console.error("Could not load a Gas Station token price", e);
             return undefined;
@@ -89,6 +95,7 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
         ),
       );
 
+      if (nativeEthPrice) setEthPrice(nativeEthPrice);
       setTokens((prevTokens) => ({
           ...prevTokens,
           USDC: {
@@ -129,7 +136,8 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
 
   return (
     <TokenManagerContext.Provider value={{ 
-        tokens
+        tokens,
+        ethPrice
       }}>
       {children}
     </TokenManagerContext.Provider>

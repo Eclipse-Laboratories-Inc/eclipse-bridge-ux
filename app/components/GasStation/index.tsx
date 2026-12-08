@@ -10,6 +10,11 @@ import { createOctaneSwapTransaction } from "@/lib/octaneUtils";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
 import { BridgeRedirectionComponent } from "./BridgeRedirectionComponent";
 import { useAboutGasStationModal } from "@/app/hooks/useAboutGasStationModal";
+import {
+  QUOTE_MAX_AGE_MS,
+  octaneQuoteKey,
+  useOctaneQuote,
+} from "@/app/hooks/useOctaneQuote";
 const bs58 = require("bs58");
 
 /*
@@ -17,8 +22,8 @@ const bs58 = require("bs58");
  */
 
 export const GasStation: React.FC = () => {
-  const { tokens } = useTransactionManager();
-  const [selectedToken, setSelectedToken] = useState<Token>(tokens.SOL);
+  const { tokens, ethPrice } = useTransactionManager();
+  const [selectedToken, setSelectedToken] = useState<Token>(tokens.USDC);
   const {
     open: openPopup,
     close: closePopup,
@@ -32,6 +37,19 @@ export const GasStation: React.FC = () => {
   const [txId, setTxId] = useState("");
   const [txStatus, setTxStatus] = useState<TxStatus>(TxStatus.None);
   const { solWallet } = useWallets();
+  // what Get Gas swaps, in the paying token's smallest units
+  const payAmount = Math.floor(
+    (Number(amount || 0) * 10 ** selectedToken.decimals) /
+      (selectedToken.price ?? 1),
+  );
+  const quoteState = useOctaneQuote(
+    solWallet?.address,
+    selectedToken.mint,
+    payAmount,
+    !!solWallet && payAmount > 0 && userHaveEnoughFunds(),
+  );
+  const quoteLoading = quoteState.status === "loading";
+
   function userHaveEnoughFunds(): boolean {
     return !(
       BigInt(Number(amount ?? "0") * 10 ** selectedToken.decimals) /
@@ -64,6 +82,10 @@ export const GasStation: React.FC = () => {
       return "Insufficient Balance";
     }
 
+    if (quoteLoading) {
+      return "Getting quote...";
+    }
+
     return "Get Gas";
   }
 
@@ -87,7 +109,8 @@ export const GasStation: React.FC = () => {
       amount === "" ||
       Number(amount) === 0 ||
       txStatus === TxStatus.Waiting ||
-      isAboutModalOpen
+      isAboutModalOpen ||
+      quoteLoading
     ) {
       return "w-full h-[58px] bg-[#ffffff0d] rounded-[10px] text-[#ffffff4d] text-[20px] font-medium pointer-events-none";
     }
@@ -122,14 +145,21 @@ export const GasStation: React.FC = () => {
     const connection = new Connection("https://public-000.eclipserpc.xyz");
     setTxState("Fetching transaction...");
     setTxStatus(TxStatus.Waiting);
-    const octaneData = await createOctaneSwapTransaction(
-      solWallet?.address || "",
-      selectedToken.mint,
-      (Number(amount) * 10 ** selectedToken.decimals) /
-        (selectedToken.price ?? 1),
-    );
+    // Send the transaction the user was quoted, unless it has gone stale.
+    const user = solWallet?.address || "";
+    const quote = quoteState.status === "ready" ? quoteState.quote : undefined;
+    const octaneData =
+      quote &&
+      quote.key === octaneQuoteKey(user, selectedToken.mint, payAmount) &&
+      Date.now() - quote.builtAt < QUOTE_MAX_AGE_MS
+        ? { status: "ok", transaction: quote.transaction }
+        : await createOctaneSwapTransaction(
+            user,
+            selectedToken.mint,
+            payAmount,
+          );
 
-    if (!octaneData || octaneData.status === "error") {
+    if (!octaneData || octaneData.status !== "ok") {
       emitEvent(`Failed to fetch transaction.`, TxStatus.Failed, 5);
       return -1;
     }
@@ -335,13 +365,27 @@ export const GasStation: React.FC = () => {
             <span className="text-[#ffffff99] font-medium text-[14px]">
               You Receive
             </span>
-            {amount && parseFloat(amount) > 0 ? (
-              <span className="text-[#A1FEA0] font-medium text-[14px]">
-                ${amount}
+            {quoteState.status === "ready" ? (
+              <span
+                className="text-[#A1FEA0] font-medium text-[14px]"
+                title={`At least ${quoteState.quote.minEthOut.toFixed(6)} ETH`}
+              >
+                ≈ {quoteState.quote.ethOut.toFixed(6)} ETH
+                {ethPrice
+                  ? ` ($${(quoteState.quote.ethOut * ethPrice).toFixed(2)})`
+                  : ""}
+              </span>
+            ) : quoteLoading ? (
+              <span className="text-[#ffffff4d] font-medium text-[14px]">
+                ...
+              </span>
+            ) : quoteState.status === "error" ? (
+              <span className="text-[#EB4D4D] font-medium text-[14px]">
+                Unavailable
               </span>
             ) : (
               <span className="text-[#ffffff4d] font-medium text-[14px]">
-                $0
+                {payAmount > 0 ? "—" : "$0"}
               </span>
             )}
           </div>
