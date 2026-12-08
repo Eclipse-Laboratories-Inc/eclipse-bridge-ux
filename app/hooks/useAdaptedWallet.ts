@@ -19,6 +19,11 @@ export const useAdaptedWallet = (
   >();
 
   useEffect(() => {
+    // Ignore a result that arrives after the wallet has changed again.
+    let cancelled = false;
+    const setResult = (result: AdaptedWallet | undefined) => {
+      if (!cancelled) setAdaptedWallet(result);
+    };
     const adaptWallet = async () => {
       try {
         if (wallet !== null) {
@@ -43,15 +48,19 @@ export const useAdaptedWallet = (
                 signAndSendOnEclipse(connection, signer, transaction)
             );
           }
-          setAdaptedWallet(adaptedWallet);
+          setResult(adaptedWallet);
         } else {
-          setAdaptedWallet(undefined);
+          setResult(undefined);
         }
       } catch (e) {
-        setAdaptedWallet(undefined);
+        console.error("Could not adapt the primary wallet for Relay", e);
+        setResult(undefined);
       }
     };
     adaptWallet();
+    return () => {
+      cancelled = true;
+    };
   }, [wallet, wallet?.address, eclipseRpc]);
 
   return adaptedWallet;

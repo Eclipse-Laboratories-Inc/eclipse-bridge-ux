@@ -16,8 +16,9 @@ export const RelaySwapWidget: React.FC<RelaySwapWidgetContentProps> = ({}) => {
   const { setShowAuthFlow, primaryWallet } = useDynamicContext();
   const { linkedWallets, wallets } = useLinkedWallets();
   const onLinkNewWallet = useOnLinkNewWallet();
-  const onSetPrimaryWallet = useOnSetPrimaryWallet(wallets.current);
+  const onSetPrimaryWallet = useOnSetPrimaryWallet(wallets);
   const wallet = useAdaptedWallet(primaryWallet);
+
   const [fromToken, setFromToken] = useState<Token | undefined>({
     address: "0x0000000000000000000000000000000000000000",
     chainId: 1,
@@ -50,9 +51,7 @@ export const RelaySwapWidget: React.FC<RelaySwapWidgetContentProps> = ({}) => {
       onLinkNewWallet={(params) => {
         return onLinkNewWallet(params);
       }}
-      onSetPrimaryWallet={(address) => {
-        onSetPrimaryWallet(address);
-      }}
+      onSetPrimaryWallet={onSetPrimaryWallet}
     />
   );
 };
