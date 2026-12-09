@@ -374,6 +374,9 @@ export function Mint() {
     } catch (error) {
       setApproveStatus(StepStatus.FAILED);
       console.error(error);
+      // Without an allowance the deposit cannot go through, so stop here
+      // (for example when the user rejects the approval in the wallet).
+      return;
     }
 
     try {

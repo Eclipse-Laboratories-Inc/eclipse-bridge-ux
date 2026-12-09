@@ -26,6 +26,7 @@ import { Options } from "@/lib/networkUtils";
 import { Loading } from "@/app/components/icons";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
 import { estimateRelayerFeeEth, formatEth, weiToEth } from "@/lib/withdrawFees";
+import { describeWalletError } from "@/lib/walletErrors";
 
 interface TransactionDetailsProps {
   from: "deposit" | "withdraw" | "";
@@ -40,6 +41,11 @@ enum InitiateTxStates {
   InWallet = "Approve in wallet",
   Confirming = "Confirming",
   Done = "Done",
+}
+
+function describeInitiateError(error: unknown): string {
+  console.error("Withdraw failed", error);
+  return describeWalletError(error, "The withdrawal could not be started");
 }
 
 enum WaitingPeriodState {
@@ -154,6 +160,7 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
   const [initiateStatus, setInitiateStatus] = useState<InitiateTxStates>(
     InitiateTxStates.NotReady
   );
+  const [initiateError, setInitiateError] = useState<string | null>(null);
   const [waitingPeriodStatus, setWaitingPeriodStatus] =
     useState<WaitingPeriodState>(WaitingPeriodState.Waiting);
   const ONE_GWEI = BigInt(1_000_000_000);
@@ -267,11 +274,12 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
   const eclipseTx = transaction?.eclipseTxHash ?? null;
 
   const handleInitiate = async () => {
-    if (!checkbox) {
+    if (!checkbox || initiateStatus === InitiateTxStates.InWallet) {
       return;
     }
 
     setInitiateStatus(InitiateTxStates.InWallet);
+    setInitiateError(null);
     try {
       let _txHash = await withdrawEthereum(
         (solWallet?.connector as SolanaWalletConnector).getSigner(),
@@ -286,7 +294,12 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
       setInitiateStatus(InitiateTxStates.Done);
       setTxHash(_txHash ?? null);
       trackNewWithdrawal();
-    } catch (error) {}
+    } catch (error) {
+      // Without this the step stays on "Approve in wallet" after the user
+      // rejects the transaction in the wallet.
+      setInitiateStatus(InitiateTxStates.NotReady);
+      setInitiateError(describeInitiateError(error));
+    }
   };
 
   function getButtonText() {
@@ -544,6 +557,11 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
           )}
           {getButtonText()}
         </button>
+      )}
+      {initiateError && !txHash && (
+        <div className="mt-[10px] w-full text-center text-[14px] text-[#EB4D4D]">
+          {initiateError}
+        </div>
       )}
       {waitingPeriodStatus === WaitingPeriodState.Ready && (
         <button

@@ -7,6 +7,11 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import { EmptyAccount, inspectProtocols, ProtocolReport } from "./protocols";
+import {
+  isUserRejection,
+  REJECTED_IN_WALLET,
+  walletErrorMessage,
+} from "./walletErrors";
 
 const MAX_TX_BYTES = 1100;
 const FALLBACK_NETWORK_FEE = 50;
@@ -24,16 +29,9 @@ export type ReclaimScan = {
 };
 
 export function explainReclaimError(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = walletErrorMessage(error);
   const lower = message.toLowerCase();
-  if (
-    lower.includes("reject") ||
-    lower.includes("user denied") ||
-    lower.includes("cancelled") ||
-    lower.includes("canceled")
-  ) {
-    return "The wallet rejected the transaction.";
-  }
+  if (isUserRejection(error)) return REJECTED_IN_WALLET;
   if (lower.includes("429") || lower.includes("too many requests")) {
     return "The Eclipse network is busy. Wait a moment and try again.";
   }

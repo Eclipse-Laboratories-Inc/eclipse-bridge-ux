@@ -8,6 +8,12 @@
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 20px;
+  /* Centred with translate, so anything taller than the window would be cut
+     off at both ends with no way to scroll to the close button. */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(6, 6, 6, 1);

@@ -1,5 +1,6 @@
 import { useWalletClient, useWallets } from "@/app/hooks";
 import { mainnetPublicClient } from "@/lib/mainnetPublicClient";
+import { describeWalletError } from "@/lib/walletErrors";
 import {
   DynamicConnectButton,
   useDynamicContext,
@@ -88,6 +89,8 @@ export function Redeem() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentTx, setCurrentTx] = useState<any>(null);
   const [depositTxHash, setDepositTxHash] = useState<string>("");
+  // Why the last redeem stopped, shown in the redeem modal.
+  const [redeemError, setRedeemError] = useState<string | null>(null);
   const [tethBalance, setTethBalance] = useState<string>("");
   const [tethBalanceLoading, setTethBalanceLoading] = useState(false);
   const [ethPrice, setEthPrice] = useState<string>("");
@@ -356,6 +359,7 @@ export function Redeem() {
   function closeModal() {
     setTimeout(() => {
       setIsModalOpen(false);
+      setRedeemError(null);
       setRedeemAmount("");
       setDepositTxHash("");
       setCurrentTx(null);
@@ -375,6 +379,7 @@ export function Redeem() {
 
   async function handleRedeem() {
     try {
+      setRedeemError(null);
       setIsModalOpen(true);
 
       if (!evmAddress) throw new Error("No EVM address found");
@@ -433,6 +438,7 @@ export function Redeem() {
       setCurrentTx({ hash: txHash, status: "completed" });
     } catch (error) {
       console.error("Redeem failed", error);
+      setRedeemError(describeWalletError(error, "The redeem stopped"));
       setDepositTxHash("");
       setCurrentTx(null);
     }
@@ -455,6 +461,7 @@ export function Redeem() {
           depositAssetLabel={depositAssetLabel}
           depositAssetIcon={depositAssetIcon}
           action="Redeem"
+          error={redeemError}
         />
       )}
       <div className="flex flex-col gap-3">
