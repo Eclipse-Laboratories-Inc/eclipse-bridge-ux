@@ -1,0 +1,93 @@
+diff --git a/node_modules/motion-number/dist/chunk-DYEYXMEG.mjs b/node_modules/motion-number/dist/chunk-DYEYXMEG.mjs
+index 342eaf1..308d197 100644
+--- a/node_modules/motion-number/dist/chunk-DYEYXMEG.mjs
++++ b/node_modules/motion-number/dist/chunk-DYEYXMEG.mjs
+@@ -292,7 +292,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           "data-motion-number-part": "pre",
+           style: { padding: `calc(${maskHeight}/2) 0` },
+           "aria-hidden": true,
+-          inert: "",
++          inert: true,
+           justify: "right",
+           mode: "popLayout",
+           parts: pre
+@@ -304,7 +304,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           layout: true,
+           ref: maskedRef,
+           "aria-hidden": true,
+-          inert: "",
++          inert: true,
+           style: {
+             display: "inline-flex",
+             // Activates the scale correction, which gets stored in --motion-number-scale-x-correction
+@@ -334,7 +334,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           style: { padding: `calc(${maskHeight}/2) 0` },
+           "aria-hidden": true,
+           layout: "position",
+-          inert: "",
++          inert: true,
+           mode: "popLayout",
+           parts: post
+         }
+diff --git a/node_modules/motion-number/dist/index.js b/node_modules/motion-number/dist/index.js
+index 2eac892..9322ff7 100644
+--- a/node_modules/motion-number/dist/index.js
++++ b/node_modules/motion-number/dist/index.js
+@@ -324,7 +324,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           "data-motion-number-part": "pre",
+           style: { padding: `calc(${maskHeight}/2) 0` },
+           "aria-hidden": true,
+-          inert: "",
++          inert: true,
+           justify: "right",
+           mode: "popLayout",
+           parts: pre
+@@ -336,7 +336,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           layout: true,
+           ref: maskedRef,
+           "aria-hidden": true,
+-          inert: "",
++          inert: true,
+           style: {
+             display: "inline-flex",
+             // Activates the scale correction, which gets stored in --motion-number-scale-x-correction
+@@ -366,7 +366,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           style: { padding: `calc(${maskHeight}/2) 0` },
+           "aria-hidden": true,
+           layout: "position",
+-          inert: "",
++          inert: true,
+           mode: "popLayout",
+           parts: post
+         }
+diff --git a/node_modules/motion-number/dist/lazy.js b/node_modules/motion-number/dist/lazy.js
+index 8aa88c6..152c788 100644
+--- a/node_modules/motion-number/dist/lazy.js
++++ b/node_modules/motion-number/dist/lazy.js
+@@ -324,7 +324,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           "data-motion-number-part": "pre",
+           style: { padding: `calc(${maskHeight}/2) 0` },
+           "aria-hidden": true,
+-          inert: "",
++          inert: true,
+           justify: "right",
+           mode: "popLayout",
+           parts: pre
+@@ -336,7 +336,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           layout: true,
+           ref: maskedRef,
+           "aria-hidden": true,
+-          inert: "",
++          inert: true,
+           style: {
+             display: "inline-flex",
+             // Activates the scale correction, which gets stored in --motion-number-scale-x-correction
+@@ -366,7 +366,7 @@ var MotionNumber = React3.forwardRef(function MotionNumber2({
+           style: { padding: `calc(${maskHeight}/2) 0` },
+           "aria-hidden": true,
+           layout: "position",
+-          inert: "",
++          inert: true,
+           mode: "popLayout",
+           parts: post
+         }

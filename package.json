@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && NODE_OPTIONS='--max-old-space-size=4096' next build --webpack",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit --incremental --watch"
+    "typecheck": "tsc --noEmit --incremental --watch",
+    "postinstall": "patch-package"
   },
   "browserslist": [
     "defaults",
@@ -77,6 +78,7 @@
   },
   "devDependencies": {
     "@next/codemod": "^16.1.1",
+    "patch-package": "^8.0.1",
     "postcss-nesting": "^13.0.1"
   }
 }
