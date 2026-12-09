@@ -662,6 +662,14 @@ input::placeholder {
   align-items: center;
   border-bottom: 1px solid;
   border-color: #242424;
+  /* Small phones: when the address does not fit beside the chain picker,
+     it moves to its own line (still on the right) instead of being cut off. */
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.mint-card-header .disconnect {
+  margin-left: auto;
 }
 
 .mint-chip {
@@ -686,6 +694,16 @@ input::placeholder {
   color: #ffffff;
   width: 100%;
   font-size: 34px;
+  /* A long amount (the estimate has up to 11 decimals) ends in "…" instead of
+     being cut off mid-digit. */
+  text-overflow: ellipsis;
+}
+
+/* Narrow phones: room for an amount like 0.010375 beside the token button. */
+@media (max-width: 360px) {
+  .mint-input {
+    font-size: 28px;
+  }
 }
 
 .mint-input-disabled {

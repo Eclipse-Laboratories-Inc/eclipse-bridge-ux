@@ -265,8 +265,8 @@ export const GasStation: React.FC = () => {
         {/* main content */}
         <div className="w-full rounded-[10px] h-[292px] bg-[#ffffff08] border-[1px] border-[#ffffff1a]">
           {/* amount input */}
-          <div className="flex flex-row py-[12px] px-[16px] justify-center items-center gap-[10px]">
-            <span className="font-medium text-[#ffffff4d]">Pay with</span>
+          <div className="flex flex-row py-[12px] px-[8px] sm:px-[16px] justify-center items-center gap-[6px] sm:gap-[10px]">
+            <span className="font-medium text-[#ffffff4d] whitespace-nowrap">Pay with</span>
             <div
               className="flex flex-row rounded-[50px] bg-[#ffffff08] h-[33px] w-auto items-center p-[6px] cursor-pointer"
               onClick={() => setSelectModal(true)}
@@ -277,7 +277,7 @@ export const GasStation: React.FC = () => {
               </span>
               <Chevron size="18" />
             </div>
-            <span className="font-medium text-[#ffffff4d]">on Eclipse</span>
+            <span className="font-medium text-[#ffffff4d] whitespace-nowrap">on Eclipse</span>
           </div>
           <div
             className={getInputClassName()}
@@ -313,10 +313,12 @@ export const GasStation: React.FC = () => {
               </span>
             </div>
             {/* balance - percentage things */}
-            <div className="flex flex-row items-center mt-[58px] mb-[15.5px]">
-              <div className="flex flex-row items-center gap-[6px]">
+            {/* Narrow phones: tighter spacing, and the shortcuts wrap under
+                the balance rather than run past the box. */}
+            <div className="flex flex-row flex-wrap justify-center items-center gap-x-[14px] sm:gap-x-[22px] max-w-full px-[8px] mt-[58px] mb-[15.5px]">
+              <div className="flex flex-row items-center gap-[6px] min-w-0">
                 <WalletIcon width="14" />
-                <span className="text-[#ffffff4d] text-[16px] font-medium">
+                <span className="text-[#ffffff4d] text-[16px] font-medium [overflow-wrap:anywhere]">
                   $
                   {price
                     ? (
@@ -327,8 +329,9 @@ export const GasStation: React.FC = () => {
                     : "—"}
                 </span>
               </div>
-              <div className="flex gap-[22px] ml-[22px]">
-                <span className="text-[#ffffff4d]">•</span>
+              <div className="flex gap-[14px] sm:gap-[22px]">
+                {/* Hidden where the shortcuts wrap to their own line. */}
+                <span className="text-[#ffffff4d] max-[359px]:hidden">•</span>
                 <span
                   className="text-[#a1fea04d] font-medium hover:text-[#a1fea099] cursor-pointer"
                   onClick={() => {

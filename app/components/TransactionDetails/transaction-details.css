@@ -1,5 +1,8 @@
 
 .transaction-details-modal {
+  /* Error text can hold a long key or hash with no spaces; wrap it instead of
+     making the popup scroll sideways on a phone. */
+  overflow-wrap: break-word;
   position: absolute;
   z-index: 500;
   max-width: 494px;

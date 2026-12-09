@@ -70,9 +70,10 @@ export function WalletNetworkWarning() {
             : `Your ${name} wallet is not on ${network}.`
         }
         classNames="bg-black"
+        stackOnPhone
       >
         <button
-          className="ml-[6px] shrink-0 rounded-[40px] bg-[#A1FEA0] px-[12px] py-[4px] text-[14px] font-medium text-black disabled:opacity-60"
+          className="sm:ml-[6px] shrink-0 rounded-[40px] bg-[#A1FEA0] px-[12px] py-[4px] text-[14px] font-medium text-black disabled:opacity-60"
           disabled={state === "switching"}
           onClick={(event) => {
             event.stopPropagation();

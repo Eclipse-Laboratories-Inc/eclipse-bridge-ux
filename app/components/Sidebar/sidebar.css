@@ -86,6 +86,13 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
+/* While the menu is open, lift the header (its own stacking context, z-10)
+   above toasts (react-toastify, z-index 9999), so a toast that stays up, such
+   as the wallet network warning, does not cover the menu. */
+.header:has(.mobile-nav-button[aria-expanded="true"]) {
+  z-index: 10000;
+}
+
 /* Under the header only, so the close button and the wallet button stay lit. */
 .mobile-nav-backdrop {
   position: absolute;

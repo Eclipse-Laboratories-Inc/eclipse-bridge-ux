@@ -16,9 +16,9 @@ const TxInfo: React.FC<{
   assetIcon?: string;
 }> = ({ name, grayText, greenText, redText, assetIcon }) => {
   return (
-    <div className="flex flex-row justify-between items-center">
+    <div className="flex flex-row justify-between items-center gap-2">
       <span className="info-name">{name}</span>
-      <div className="flex flex-row gap-2">
+      <div className="flex flex-row flex-wrap justify-end gap-x-2">
         {assetIcon && (
           <img src={assetIcon} className="w-[16px] h-[16px]" alt="" />
         )}
@@ -63,7 +63,7 @@ const RelayBridgeItem = ({
   return (
     <div
       className={cn(
-        "flex w-[188px] flex-col p-[16px]",
+        "flex flex-1 min-w-0 max-w-[188px] flex-col p-[16px]",
         "border-[1px] border-[#FFFFFF1A] rounded-[10px]",
       )}
     >
@@ -105,7 +105,7 @@ export const InstantTransactionDetails = ({
     <div
       className={cn(
         "transaction-details-modal",
-        "flex flex-col items-center w-[494px] p-5 gap-[30px]",
+        "flex flex-col items-center w-[min(494px,calc(100vw-20px))] p-5 gap-[30px]",
         "rounded-[30px] border-[1px] border-[#FFFFFF1A] bg-[#FFFFFF05]",
         isSidebar ? "sm:ml-[110px]" : "sm:ml-[34px]"
       )}
@@ -144,7 +144,7 @@ export const InstantTransactionDetails = ({
         />
       </div>
 
-      <div className="flex flex-col w-[426px] gap-[12px]">
+      <div className="flex flex-col w-full max-w-[426px] gap-[12px]">
         <TxInfo 
           name="Deposit Amount" 
           grayText={ `$${Number(currencyIn.amountUsd).toFixed(2)}` } 
