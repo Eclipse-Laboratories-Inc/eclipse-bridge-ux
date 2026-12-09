@@ -4,6 +4,10 @@ import { SolanaWalletConnectors } from "@dynamic-labs/solana";
 import { isDynamicEclipseNetworkId } from "@/lib/isDynamicEclipseNetworkId";
 import { GasProviders } from "@/app/providers/GasProviders";
 import { DynamicContextProvider } from "@dynamic-labs/sdk-react-core";
+import {
+  remindEclipseNetworkOnConnect,
+  setAuthFlowOpen,
+} from "@/app/components/EclipseNetworkHint";
 
 // TODO: maybe we can read it from a file
 const cssOverrides = `
@@ -103,6 +107,7 @@ export default function ClientLayout({
           }),
         events: {
           onAuthFlowOpen: () => {
+            setAuthFlowOpen(true);
             const depositBox = document.getElementsByClassName(
               "deposit-container",
             )[0] as HTMLElement;
@@ -114,6 +119,7 @@ export default function ClientLayout({
             mainContent.style.filter = "blur(3px)";
           },
           onAuthFlowClose: () => {
+            setAuthFlowOpen(false);
             const depositBox = document.getElementsByClassName(
               "deposit-container",
             )[0] as HTMLElement;
@@ -124,21 +130,15 @@ export default function ClientLayout({
             ) as HTMLElement;
             mainContent.style.filter = "";
           },
-          onWalletAdded: (args) => {
-            if (args.wallet.key.includes("backpack")) {
-              //@ts-ignore
-              window.backpack.connect({
-                //@ts-ignore
-                chainGenesisHash: "EAQLJCV2mh23BsK2P9oYpV5CHVLDNHTxY",
-              });
-            }
-          },
+        },
+        handlers: {
+          handleConnectedWallet: remindEclipseNetworkOnConnect,
         },
         environmentId: process.env.NEXT_PUBLIC_ENVIRONMENT_ID || "",
         walletConnectors: [SolanaWalletConnectors],
         mobileExperience: "redirect",
         recommendedWallets: [
-          { walletKey: "backpackeclipse", label: "Recommended" },
+          { walletKey: "backpacksol", label: "Recommended" },
         ],
         initialAuthenticationMode: "connect-only",
         displaySiweStatement: true,
