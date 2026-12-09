@@ -239,7 +239,8 @@ export const GasStation: React.FC = () => {
         />
       )}
       <div
-        className="deposit-container flex flex-col rounded-[30px] !w-[520px] p-[20px] gap-[20px]"
+        // Phones: no wider than the screen, less a 10px margin each side.
+        className="deposit-container flex flex-col rounded-[30px] !w-[min(520px,calc(100vw-20px))] p-[20px] gap-[20px]"
         style={{
           border: "1px solid rgba(255, 255, 255, 0.10)",
           background: "rgba(255, 255, 255, 0.02)",
@@ -359,11 +360,12 @@ export const GasStation: React.FC = () => {
 
         {/* tx info  */}
 
+        {/* One line on wide screens; on phones You Receive wraps under Cost. */}
         <div
-          className="flex flex-row justify-between w-full py-[8px] px-[16px] h-[36px] bg-[#0D0D0D] rounded-[10px]"
+          className="flex flex-row flex-wrap justify-between gap-x-4 gap-y-1 w-full py-[8px] px-[16px] min-h-[36px] bg-[#0D0D0D] rounded-[10px]"
           style={{ border: "1px solid rgba(255, 255, 255, 0.10)" }}
         >
-          <div className="flex gap-2">
+          <div className="flex gap-2 whitespace-nowrap">
             <span className="text-[#ffffff99] font-medium text-[14px]">
               Cost
             </span>
@@ -386,7 +388,7 @@ export const GasStation: React.FC = () => {
             )}
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 whitespace-nowrap">
             <span className="text-[#ffffff99] font-medium text-[14px]">
               You Receive
             </span>

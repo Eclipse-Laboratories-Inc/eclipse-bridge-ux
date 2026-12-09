@@ -75,6 +75,56 @@
   border-bottom: 10px solid #f6f6f6;
 }
 
+/* Phone menu (MobileNav): the header is position: relative, so the list drops
+   down right under it, over the page. */
+.mobile-nav-button {
+  width: 42px;
+  height: 42px;
+  margin-left: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Under the header only, so the close button and the wallet button stay lit. */
+.mobile-nav-backdrop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100dvh;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.mobile-nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 100%);
+  overflow-y: auto;
+  padding: 10px 14px 14px;
+  background: black;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mobile-nav-item {
+  gap: 11px;
+  height: 50px;
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.mobile-nav .side-icon-box {
+  width: 38px;
+  height: 38px;
+}
+
+.mobile-nav-item span {
+  font-weight: 500;
+  font-size: 16px;
+}
+
 .close-sidebar-icon path {
   transition: stroke-opacity 0.1s var(--ease-out-quad);
 }
