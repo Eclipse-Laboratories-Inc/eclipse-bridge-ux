@@ -2,6 +2,7 @@ import * as anchor from "@project-serum/anchor";
 import { Program, Provider } from "@coral-xyz/anchor";
 import { CanonicalBridge } from "./canonical_bridge";
 import { Connection, PublicKey } from "@solana/web3.js";
+import { signAndSendOnEclipse } from "./eclipseSend";
 import testnet_idl from "./canonical_bridge_testnet.json";
 import mainnet_idl from "./canonical_bridge.json";
 const LosslessJSON = require("lossless-json");
@@ -14,6 +15,8 @@ export async function withdrawEthereum(
   relayer: string,
   programId: string,
   amount: number,
+  // Dynamic wallet key: lets Backpack and Nightly be moved to Eclipse first.
+  walletKey?: string,
 ) {
   const signer = await wallet;
   const connection = new Connection(eclipseRpc);
@@ -56,10 +59,30 @@ export async function withdrawEthereum(
         withdrawalReceipt: withdrawalReceiptPda,
         relayer: relayer, // HARDCODED RELAYER ACCOUNT
       })
-      .signers([])
-      .rpc();
+      .transaction();
 
-    return tx;
+    // Build with Anchor but sign and send ourselves: `.rpc()` lets the wallet
+    // sign for whatever network it is set to. signAndSendOnEclipse moves
+    // Backpack and Nightly to Eclipse first, refuses a signature made for
+    // another network, and sends through our Eclipse RPC.
+    const { blockhash, lastValidBlockHeight } =
+      await connection.getLatestBlockhash("confirmed");
+    // From the address, not the wallet's own key object: a wallet may hand
+    // over a PublicKey from its own copy of web3.js.
+    tx.feePayer = new PublicKey(signer.publicKey.toBase58());
+    tx.recentBlockhash = blockhash;
+    const { signature } = await signAndSendOnEclipse(
+      connection,
+      signer,
+      tx,
+      walletKey,
+    );
+    await connection.confirmTransaction(
+      { signature, blockhash, lastValidBlockHeight },
+      "confirmed",
+    );
+
+    return signature;
   } catch (error) {
     console.error("Transaction Error:", error);
     throw error;

@@ -288,7 +288,8 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
         configAccount,
         relayerAddress,
         bridgeProgram,
-        ethAmount as number
+        ethAmount as number,
+        solWallet?.key
       );
       setInitiateStatus(InitiateTxStates.Confirming);
       setInitiateStatus(InitiateTxStates.Done);

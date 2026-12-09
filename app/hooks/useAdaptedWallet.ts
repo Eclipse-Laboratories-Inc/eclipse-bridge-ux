@@ -45,7 +45,7 @@ export const useAdaptedWallet = (
               ECLIPSE_CHAIN_ID,
               connection,
               (transaction: VersionedTransaction) =>
-                signAndSendOnEclipse(connection, signer, transaction)
+                signAndSendOnEclipse(connection, signer, transaction, wallet.key)
             );
           }
           setResult(adaptedWallet);

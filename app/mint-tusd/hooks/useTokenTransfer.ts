@@ -1,5 +1,6 @@
 import { useWallets } from "@/app/hooks";
 import { quoteBridgeFeeToEthereum } from "@/lib/hyperlaneFee";
+import { signAndSendOnEclipse } from "@/lib/eclipseSend";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
 import { ProviderType } from "@hyperlane-xyz/sdk";
 import { Connection } from "@solana/web3.js";
@@ -86,11 +87,15 @@ export function useTokenTransfer() {
             if (!signer) {
               throw new Error("Could not get a signer for the Eclipse wallet.");
             }
-            const signedTx = await signer.signTransaction(tx.transaction);
-            const txId = await connection.sendRawTransaction(
-              signedTx.serialize(),
+            // Moves Backpack and Nightly to Eclipse first, refuses a signature
+            // made for another network, and sends through our Eclipse RPC.
+            const { signature } = await signAndSendOnEclipse(
+              connection,
+              signer,
+              tx.transaction,
+              solWallet?.key,
             );
-            await connection.confirmTransaction(txId, "confirmed");
+            await connection.confirmTransaction(signature, "confirmed");
           }
         }
         setTransactionState(StepStatus.COMPLETED);

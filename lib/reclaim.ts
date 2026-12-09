@@ -7,6 +7,7 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import { EmptyAccount, inspectProtocols, ProtocolReport } from "./protocols";
+import { signAndSendOnEclipse, TransactionSigner } from "./eclipseSend";
 import {
   isUserRejection,
   REJECTED_IN_WALLET,
@@ -138,19 +139,15 @@ function pack(owner: PublicKey, instructions: TransactionInstruction[]) {
   return bundles;
 }
 
-export type SignedTransaction = {
-  serialize: () => Uint8Array;
-};
-
-export type EclipseSigner = {
-  signTransaction: (transaction: Transaction) => Promise<SignedTransaction>;
-};
+export type EclipseSigner = TransactionSigner;
 
 export async function reclaimRent(input: {
   connection: Connection;
   ownerAddress: string;
   accounts: EmptyAccount[];
   signer: EclipseSigner;
+  // Dynamic wallet key: lets Backpack and Nightly be moved to Eclipse first.
+  walletKey?: string;
   onSignature?: (signature: string) => void;
 }): Promise<string[]> {
   const owner = new PublicKey(input.ownerAddress);
@@ -167,11 +164,14 @@ export async function reclaimRent(input: {
       feePayer: owner,
       recentBlockhash: blockhash,
     }).add(...instructions);
-    const signed = await input.signer.signTransaction(transaction);
     try {
-      const signature = await input.connection.sendRawTransaction(
-        signed.serialize(),
-        { skipPreflight: false, preflightCommitment: "confirmed", maxRetries: 3 },
+      // Moves Backpack and Nightly to Eclipse first, refuses a signature made
+      // for another network, and sends through our Eclipse RPC.
+      const { signature } = await signAndSendOnEclipse(
+        input.connection,
+        input.signer,
+        transaction,
+        input.walletKey,
       );
       await input.connection.confirmTransaction(
         { signature, blockhash, lastValidBlockHeight },

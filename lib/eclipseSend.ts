@@ -1,13 +1,22 @@
-import { Connection, VersionedTransaction } from "@solana/web3.js";
+import { Connection, Transaction, VersionedTransaction } from "@solana/web3.js";
+import { ensureWalletOnNetwork } from "./walletNetwork";
 
 export const ECLIPSE_CHAIN_ID = 9286185;
 
 export const WRONG_NETWORK_MESSAGE =
   "Your wallet tried to use a different network. Switch your wallet to Eclipse and try again. Nothing was sent.";
 
-type TransactionSigner = {
-  signTransaction<T extends VersionedTransaction>(transaction: T): Promise<T>;
+export type TransactionSigner = {
+  signTransaction<T extends Transaction | VersionedTransaction>(
+    transaction: T,
+  ): Promise<T>;
 };
+
+function blockhashOf(transaction: Transaction | VersionedTransaction) {
+  return transaction instanceof VersionedTransaction
+    ? transaction.message.recentBlockhash
+    : transaction.recentBlockhash;
+}
 
 // A wallet that is set to Solana may sign against a Solana blockhash, or fail to
 // find our Eclipse one. Either way the transaction must not go anywhere.
@@ -24,14 +33,19 @@ function isWrongNetworkError(error: unknown): boolean {
  * with DEPOSIT_CHAIN_MISMATCH. Signing here and sending ourselves means the transaction
  * either lands on Eclipse or is never sent.
  */
-export async function signAndSendOnEclipse(
+export async function signAndSendOnEclipse<
+  T extends Transaction | VersionedTransaction,
+>(
   connection: Connection,
   signer: TransactionSigner,
-  transaction: VersionedTransaction,
+  transaction: T,
+  // Dynamic wallet key: lets Backpack and Nightly be moved to Eclipse first.
+  walletKey?: string,
 ): Promise<{ signature: string }> {
-  const blockhash = transaction.message.recentBlockhash;
+  await ensureWalletOnNetwork(walletKey, connection.rpcEndpoint);
+  const blockhash = blockhashOf(transaction);
 
-  let signed: VersionedTransaction;
+  let signed: T;
   try {
     signed = await signer.signTransaction(transaction);
   } catch (error) {
@@ -39,7 +53,7 @@ export async function signAndSendOnEclipse(
     throw error;
   }
   // A wallet that swaps in its own network's blockhash signed for that network.
-  if (signed.message.recentBlockhash !== blockhash) {
+  if (blockhashOf(signed) !== blockhash) {
     throw new Error(WRONG_NETWORK_MESSAGE);
   }
 

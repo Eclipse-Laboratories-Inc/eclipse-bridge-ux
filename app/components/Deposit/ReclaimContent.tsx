@@ -100,6 +100,7 @@ export const ReclaimContent = () => {
         ownerAddress: scan.owner,
         accounts: scan.empties,
         signer: signer as EclipseSigner,
+        walletKey: solWallet.key,
         onSignature: (signature) =>
           setSignatures((current) => [...current, signature]),
       });

@@ -8,6 +8,8 @@ import { GasStationNotification, TxStatus } from "./Notification";
 import { useWallets } from "@/app/hooks/useWallets";
 import { createOctaneSwapTransaction } from "@/lib/octaneUtils";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
+import { signAndSendOnEclipse, WRONG_NETWORK_MESSAGE } from "@/lib/eclipseSend";
+import { describeWalletError } from "@/lib/walletErrors";
 import { BridgeRedirectionComponent } from "./BridgeRedirectionComponent";
 import { useAboutGasStationModal } from "@/app/hooks/useAboutGasStationModal";
 import {
@@ -181,11 +183,27 @@ export const GasStation: React.FC = () => {
     let signedTransaction = null;
 
     try {
-      signedTransaction = await cli?.signAndSendTransaction(tx);
+      // Sign only and send through our Eclipse RPC: the wallet's own
+      // signAndSendTransaction submits on whatever network the extension is set
+      // to, so a wallet left on Solana would send the refuel to Solana.
+      signedTransaction = await signAndSendOnEclipse(
+        connection,
+        cli,
+        tx,
+        solWallet?.key,
+      );
       console.log(signedTransaction);
     } catch (error) {
       console.error("Transaction failed:", error);
-      emitEvent(`Refueling for $${amount} is failed.`, TxStatus.Failed, 5);
+      const wrongNetwork =
+        error instanceof Error && error.message === WRONG_NETWORK_MESSAGE;
+      emitEvent(
+        wrongNetwork
+          ? WRONG_NETWORK_MESSAGE
+          : describeWalletError(error, `Refueling for $${amount} failed`),
+        TxStatus.Failed,
+        wrongNetwork ? 10 : 8,
+      );
       return -1;
     }
 
