@@ -17,6 +17,7 @@ import { SkeletonTheme } from "react-loading-skeleton";
 import { Options } from "@/lib/networkUtils";
 import { NetworkProvider } from "../contexts/NetworkContext";
 import { ToastContainer } from "react-toastify";
+import { WalletNetworkWarning } from "@/app/components/WalletNetworkWarning";
 
 import "react-toastify/dist/ReactToastify.min.css";
 
@@ -65,6 +66,7 @@ export default function GasStationPage() {
                 </div>
                 <Footer />
               </div>
+              <WalletNetworkWarning />
               <ToastContainer
                 autoClose={3000}
                 closeOnClick={true}
