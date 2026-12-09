@@ -47,9 +47,11 @@ export const useOnSetPrimaryWallet = (
         // Dynamic keeps a wallet in its list for a moment after it is
         // disconnected, and the swap widget may ask for it in that window.
         // Read the extension's own flag: `wallet.isConnected()` would
-        // reconnect it.
+        // reconnect it. For Wallet Standard wallets (Nightly) Dynamic sets
+        // `isConnected` once, when the page loads, so it stays false after a
+        // later connect; their live `publicKey` says the wallet is connected.
         const provider = (newPrimaryWallet.connector as any).findProvider?.();
-        if (provider?.isConnected === false) {
+        if (provider?.isConnected === false && !provider?.publicKey) {
           return;
         }
         clearInterval(poll);
