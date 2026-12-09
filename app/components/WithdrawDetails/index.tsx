@@ -513,7 +513,9 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
         </div>
       }
 
-      {txHash && waitingPeriodStatus !== WaitingPeriodState.Ready && (
+      {txHash &&
+        waitingPeriodStatus !== WaitingPeriodState.Ready &&
+        waitingPeriodStatus !== WaitingPeriodState.Closed && (
         <div className="flex w-full items-center justify-center modal-info-withdraw mb-[20px]">
           {" "}
           You may close this window anytime
@@ -546,7 +548,14 @@ export const WithdrawDetails: React.FC<TransactionDetailsProps> = ({
         </div>
       )}
 
-      {waitingPeriodStatus !== WaitingPeriodState.Ready && (
+      {/* Claimed: nothing left to do, so end like a completed deposit. */}
+      {waitingPeriodStatus === WaitingPeriodState.Closed && (
+        <button onClick={closeModal} className="done-button">
+          Done
+        </button>
+      )}
+      {waitingPeriodStatus !== WaitingPeriodState.Ready &&
+        waitingPeriodStatus !== WaitingPeriodState.Closed && (
         <button
           onClick={txHash ? closeModal : handleInitiate}
           className={`initiate-button flex items-center justify-center gap-[8px]
