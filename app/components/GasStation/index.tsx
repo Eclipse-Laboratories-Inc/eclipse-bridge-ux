@@ -15,7 +15,9 @@ import {
   octaneQuoteKey,
   useOctaneQuote,
 } from "@/app/hooks/useOctaneQuote";
-const bs58 = require("bs58");
+// bs58 6 is an ES module: `require` returns its namespace, so `.decode` was
+// undefined and Get Gas threw before reaching the wallet.
+import bs58 from "bs58";
 
 /*
  * if amount > balance = insufficient funds
