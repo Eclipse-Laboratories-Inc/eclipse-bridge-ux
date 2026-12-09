@@ -41,11 +41,13 @@ export const GasStation: React.FC = () => {
   const [txId, setTxId] = useState("");
   const [txStatus, setTxStatus] = useState<TxStatus>(TxStatus.None);
   const { solWallet } = useWallets();
+  // USD price of the paying token; without it Get Gas cannot tell how much to swap
+  const price =
+    selectedToken.price && selectedToken.price > 0 ? selectedToken.price : undefined;
   // what Get Gas swaps, in the paying token's smallest units
-  const payAmount = Math.floor(
-    (Number(amount || 0) * 10 ** selectedToken.decimals) /
-      (selectedToken.price ?? 1),
-  );
+  const payAmount = price
+    ? Math.floor((Number(amount || 0) * 10 ** selectedToken.decimals) / price)
+    : 0;
   const quoteState = useOctaneQuote(
     solWallet?.address,
     selectedToken.mint,
@@ -55,11 +57,9 @@ export const GasStation: React.FC = () => {
   const quoteLoading = quoteState.status === "loading";
 
   function userHaveEnoughFunds(): boolean {
-    return !(
-      BigInt(Number(amount ?? "0") * 10 ** selectedToken.decimals) /
-        BigInt(Math.floor(selectedToken.price ?? 0)) >
-      (selectedToken.balance ?? BigInt(0))
-    );
+    // Without a price the button says so instead.
+    if (!price || !Number.isFinite(payAmount)) return true;
+    return BigInt(payAmount) <= (selectedToken.balance ?? BigInt(0));
   }
 
   function getInputClassName(): string {
@@ -77,12 +77,12 @@ export const GasStation: React.FC = () => {
       return "Connect Wallet";
     }
 
+    if (!price) {
+      return "Price unavailable";
+    }
+
     // insufficient funds
-    if (
-      BigInt(Number(amount ?? "0") * 10 ** selectedToken.decimals) /
-        BigInt(Math.floor(selectedToken.price ?? 0)) >
-      (selectedToken.balance ?? BigInt(0))
-    ) {
+    if (!userHaveEnoughFunds()) {
       return "Insufficient Balance";
     }
 
@@ -100,16 +100,13 @@ export const GasStation: React.FC = () => {
     }
 
     // insufficient funds
-    if (
-      BigInt(Number(amount ?? "0") * 10 ** selectedToken.decimals) /
-        BigInt(Math.floor(selectedToken.price ?? 0)) >
-      (selectedToken.balance ?? BigInt(0))
-    ) {
+    if (!userHaveEnoughFunds()) {
       return "w-full h-[58px] bg-[#ffffff0d] rounded-[10px] text-[#EB4D4D] bg-[#eb4d4d1a] text-[20px] font-medium pointer-events-none";
     }
 
-    // amount is empty or have an active transaction or about modal is open
+    // no price, amount is empty, an active transaction or the about modal is open
     if (
+      !price ||
       amount === "" ||
       Number(amount) === 0 ||
       txStatus === TxStatus.Waiting ||
@@ -145,6 +142,8 @@ export const GasStation: React.FC = () => {
   }, [amount]);
 
   const fetchOctane = async () => {
+    // The button is off without a price; payAmount would be 0.
+    if (!price || payAmount <= 0) return;
     // create transaction
     const connection = new Connection("https://public-000.eclipserpc.xyz");
     setTxState("Fetching transaction...");
@@ -308,7 +307,7 @@ export const GasStation: React.FC = () => {
                 />
               </div>
               <span className="text-[18px] font-medium text-[#ffffff4d]">
-                {(Number(amount) / (selectedToken.price ?? 1)).toFixed(4)}{" "}
+                {price ? (Number(amount) / price).toFixed(4) : "—"}{" "}
                 {selectedToken.symbol}
               </span>
             </div>
@@ -318,11 +317,13 @@ export const GasStation: React.FC = () => {
                 <WalletIcon width="14" />
                 <span className="text-[#ffffff4d] text-[16px] font-medium">
                   $
-                  {(
-                    (Number(selectedToken.balance ?? 0) /
-                      10 ** selectedToken.decimals) *
-                    (selectedToken.price ?? 0)
-                  ).toFixed(4)}
+                  {price
+                    ? (
+                        (Number(selectedToken.balance ?? 0) /
+                          10 ** selectedToken.decimals) *
+                        price
+                      ).toFixed(4)
+                    : "—"}
                 </span>
               </div>
               <div className="flex gap-[22px] ml-[22px]">
@@ -366,13 +367,17 @@ export const GasStation: React.FC = () => {
             <span className="text-[#ffffff99] font-medium text-[14px]">
               Cost
             </span>
-            {amount && parseFloat(amount) > 0 ? (
+            {amount && parseFloat(amount) > 0 && price ? (
               <span className="text-[#A1FEA0] font-medium text-[14px]">
                 $
                 {(
-                  (selectedToken.price ?? 1) *
+                  price *
                   (Number(selectedToken.fee) / 10 ** selectedToken.decimals)
                 ).toFixed(5)}
+              </span>
+            ) : amount && parseFloat(amount) > 0 ? (
+              <span className="text-[#ffffff4d] font-medium text-[14px]">
+                —
               </span>
             ) : (
               <span className="text-[#ffffff4d] font-medium text-[14px]">
