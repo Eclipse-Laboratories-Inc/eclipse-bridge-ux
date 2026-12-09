@@ -16,7 +16,11 @@ export const TREASURY_DEPOSITOR_ROLE = "0xd50fd8c1b5fa5213a5974932fcc33d2992a992
 export const DEPOSIT_TX_GAS_LIMIT: number = 113200; // max actually looks like 88100; overestimate for now
 export const WITHDRAW_TX_FEE: number = 0.00000005 // ether, coming from Eclipse
 
-export const ECLIPSESCAN_BASE_URL = 'https://eclipsescan.xyz'
+// Transaction and account links. eclipsescan.xyz was discontinued; Eclipse's
+// own explorer takes the same /tx/<signature>?cluster=... links.
+export const ECLIPSE_EXPLORER_URL = 'https://explorer.eclipse.xyz'
+// The sidebar's Eclipsescan entry still points here.
+export const ECLIPSESCAN_URL = 'https://eclipsescan.xyz'
 
 export const ETHERSCAN_MAINNET_URL = 'https://etherscan.io'
 export const ETHERSCAN_TESTNET_URL = 'https://sepolia.etherscan.io'

@@ -170,7 +170,7 @@ export const ReclaimContent = () => {
         <ProtocolList
           protocols={protocols}
           accountUrl={(account) =>
-            composeEclipsescanUrl(selectedOption, `/account/${account}`)
+            composeEclipsescanUrl(selectedOption, `/address/${account}`)
           }
         />
         {needsFee && scan && (

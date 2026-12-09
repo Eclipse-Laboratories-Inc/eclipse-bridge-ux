@@ -2,11 +2,15 @@ import { Options, createEthPublicClient } from '@/lib/networkUtils';
 import { assertNever } from '@/lib/typeUtils';
 import { formatDuration } from '@/lib/activityUtils';
 import React, { createContext, useState, useEffect, useRef, ReactNode, useContext, PropsWithChildren } from 'react';
-import { CONTRACT_ABI, TREASURY_ABI, TREASURY_DEPOSITOR_ROLE, ECLIPSESCAN_BASE_URL, ETHERSCAN_MAINNET_URL, ETHERSCAN_TESTNET_URL } from '../components/constants';
+import { CONTRACT_ABI, TREASURY_ABI, TREASURY_DEPOSITOR_ROLE, ECLIPSE_EXPLORER_URL, ETHERSCAN_MAINNET_URL, ETHERSCAN_TESTNET_URL } from '../components/constants';
 
 const BRIDGE_STATE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-export function composeEclipsescanUrl(network: Options, path: string = '/'): string {
+export function composeEclipsescanUrl(
+  network: Options,
+  path: string = '/',
+  baseUrl: string = ECLIPSE_EXPLORER_URL,
+): string {
   let targetNetwork: string;
   switch (network) {
     case Options.Mainnet:
@@ -20,7 +24,7 @@ export function composeEclipsescanUrl(network: Options, path: string = '/'): str
   }
 
 
-  return `${ECLIPSESCAN_BASE_URL}${path}?cluster=${targetNetwork}`
+  return `${baseUrl}${path}?cluster=${targetNetwork}`
 }
 
 export function composeEtherscanUrl(network: Options, path: string = '/'): string {

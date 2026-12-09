@@ -9,6 +9,7 @@ import {
   TusdIcon,
 } from "@/app/components/icons";
 import { composeEclipsescanUrl } from "@/app/contexts/NetworkContext";
+import { ECLIPSESCAN_URL } from "@/app/components/constants";
 import { Options } from "@/lib/networkUtils";
 import { toKebabCase } from "@/lib/stringUtils";
 
@@ -25,7 +26,7 @@ export const NAV_ITEMS: { name: string; icon: ReactNode }[] = [
 
 export function navHref(name: string, selectedOption: Options): string {
   const href = toKebabCase(name);
-  if (href === "eclipsescan") return composeEclipsescanUrl(selectedOption);
+  if (href === "eclipsescan") return composeEclipsescanUrl(selectedOption, "/", ECLIPSESCAN_URL);
   if (href === "ecosystem") return "https://www.eclipse.xyz/ecosystem";
   return href;
 }
