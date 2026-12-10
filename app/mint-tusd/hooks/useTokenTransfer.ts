@@ -1,4 +1,6 @@
 import { useWallets } from "@/app/hooks";
+import { quoteBridgeFeeToEthereum } from "@/lib/hyperlaneFee";
+import { signAndSendOnEclipse } from "@/lib/eclipseSend";
 import { SolanaWalletConnector } from "@dynamic-labs/solana";
 import { ProviderType } from "@hyperlane-xyz/sdk";
 import { Connection } from "@solana/web3.js";
@@ -23,20 +25,18 @@ export function useTokenTransfer() {
           (token) =>
             token.chainName === "eclipsemainnet" && token.symbol === "tUSD",
         );
-        console.log(originToken, "origin");
-        if (!originToken || !solWallet?.address) {
+        if (!originToken) {
           return;
         }
-        const fee = await warpCore.getInterchainTransferFee({
+        const fee = await quoteBridgeFeeToEthereum(
+          warpCore,
           originToken,
-          destination: "ethereum",
-          sender: solWallet?.address,
-        }); // 9 decimals
-        console.log("interrr", fee);
+          solWallet?.address,
+        ); // 9 decimals
         setInterchainTransferFee(fee.amount * BigInt(1e9));
       } catch (error) {
+        // Thrown from an effect, this would only surface as an unhandled rejection.
         console.error("Error fetching interchain transfer fee:", error);
-        throw error;
       }
     }
     fetchFee();
@@ -45,7 +45,7 @@ export function useTokenTransfer() {
   const triggerTransactions = useCallback(
     async (amount: string) => {
       if (!solWallet || !evmWallet) {
-        return;
+        throw new Error("Connect both your Eclipse and Ethereum wallets to bridge.");
       }
 
       setTransactionState(StepStatus.AWAITING_SIGNATURE);
@@ -58,16 +58,14 @@ export function useTokenTransfer() {
         const destination = "ethereum";
         const recipient = evmWallet.address;
         const originToken = warpCore.tokens[0];
-        console.log("tokens", warpCore.tokens);
         const sender = solWallet.address;
         const originTokenAmount = originToken.amount(amount);
-        console.log("origin token", originToken, originTokenAmount);
 
-        const fee = await warpCore.getInterchainTransferFee({
+        const fee = await quoteBridgeFeeToEthereum(
+          warpCore,
           originToken,
-          destination: "ethereum",
           sender,
-        }); // 9 decimals
+        ); // 9 decimals
         setInterchainTransferFee(fee.amount * BigInt(1e9));
 
         // Get transactions
@@ -87,13 +85,17 @@ export function useTokenTransfer() {
               solWallet?.connector as SolanaWalletConnector
             ).getSigner();
             if (!signer) {
-              return 1;
+              throw new Error("Could not get a signer for the Eclipse wallet.");
             }
-            const signedTx = await signer.signTransaction(tx.transaction);
-            const txId = await connection.sendRawTransaction(
-              signedTx.serialize(),
+            // Moves Backpack and Nightly to Eclipse first, refuses a signature
+            // made for another network, and sends through our Eclipse RPC.
+            const { signature } = await signAndSendOnEclipse(
+              connection,
+              signer,
+              tx.transaction,
+              solWallet?.key,
             );
-            await connection.confirmTransaction(txId, "confirmed");
+            await connection.confirmTransaction(signature, "confirmed");
           }
         }
         setTransactionState(StepStatus.COMPLETED);

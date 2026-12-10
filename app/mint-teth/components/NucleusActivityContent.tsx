@@ -10,7 +10,7 @@ import Image from "next/image";
 import { useCallback, useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import "../../components/Deposit/activity.css";
-import { tethEvmTokenAddress, tokenOptions } from "../constants/tokens";
+import { activityTokenOptions, tethEvmTokenAddress } from "../constants/tokens";
 import { MintTransactionDetails, Step } from "./MintTransactionDetails";
 import { NucleusTransaction, StepStatus } from "../types";
 import Loading from "@/app/components/icons/loading";
@@ -42,14 +42,25 @@ export const NucleusActivityContent = ({
   // Iterates over available token options along with tETH and returns the token that matches the address
   // Memoized callback because it iterates over an array
   const findTokenByAddress = useCallback((address: string) => {
-    return tokenOptions
+    return activityTokenOptions
       .concat({
         value: tethEvmTokenAddress,
         label: "tETH",
         imageSrc: "/token-teth.svg",
       })
-      .find((token) => token.value === address);
+      .find((token) => token.value.toLowerCase() === address.toLowerCase());
   }, []);
+
+  // On-chain rows say what they are; for Nucleus requests, offering the
+  // vault token means a redeem.
+  const actionOf = (tx: NucleusTransaction | null): "Mint" | "Redeem" =>
+    tx?.onchainKind
+      ? tx.onchainKind === "redeem"
+        ? "Redeem"
+        : "Mint"
+      : tx?.offerToken.toLowerCase() === tethEvmTokenAddress.toLowerCase()
+        ? "Redeem"
+        : "Mint";
 
   const offerTokenOption = currentTx?.offerToken
     ? findTokenByAddress(currentTx?.offerToken)
@@ -71,6 +82,22 @@ export const NucleusActivityContent = ({
     let otherStatuses = StepStatus.COMPLETED;
     if (currentTx?.status === "cancelled" || currentTx?.status === "expired") {
       otherStatuses = StepStatus.FAILED;
+    }
+
+    if (currentTx?.onchainKind) {
+      const wantLabel = currentTx.wantToken
+        ? findTokenByAddress(currentTx.wantToken)?.label
+        : undefined;
+      return [
+        {
+          title:
+            currentTx.onchainKind === "redeem"
+              ? `Withdrawing ${wantLabel ?? ""}`.trim()
+              : "Minting and bridging to Eclipse",
+          status: StepStatus.COMPLETED,
+          link: `https://etherscan.io/tx/${currentTx.createdTransactionHash}`,
+        },
+      ];
     }
 
     const transactionSteps: Step[] = [];
@@ -103,6 +130,9 @@ export const NucleusActivityContent = ({
 
     return transactionSteps;
   }, [
+    currentTx?.onchainKind,
+    currentTx?.wantToken,
+    findTokenByAddress,
     currentTx?.createdTransactionHash,
     currentTx?.endingTransactionHash,
     currentTx?.status,
@@ -157,9 +187,7 @@ export const NucleusActivityContent = ({
                   <div className="transaction-top flex justify-between">
                     <div className="flex tx-age" style={{ gap: "7px" }}>
                       <span className="gray-in">
-                        {tx.offerToken === tethEvmTokenAddress
-                          ? "Redeem"
-                          : "Mint"}
+                        {actionOf(tx)}
                       </span>
                       <span className="gray-in">•</span>
                       <span className="gray-in">
@@ -179,7 +207,9 @@ export const NucleusActivityContent = ({
                             }
                           />
                           <span>
-                            {isExpired
+                            {tx.onchainKind
+                              ? "Completed"
+                              : isExpired
                               ? "Expired"
                               : tx.status === "pending"
                                 ? "Processing"
@@ -211,7 +241,7 @@ export const NucleusActivityContent = ({
                           ethers.utils.formatEther(tx.amount),
                         ).toFixed(3)
                         : "< 0.001"}{" "}
-                      ETH
+                      {offerTokenOption?.label}
                     </span>
                   </div>
                 </div>
@@ -249,12 +279,10 @@ export const NucleusActivityContent = ({
           tx={currentTx}
           closeModal={() => setTimeout(() => setIsModalOpen(false), 100)}
           steps={steps}
-          depositAmountAsBigInt={BigInt(0)}
+          depositAmountAsBigInt={BigInt(currentTx?.amount ?? 0)}
           depositAssetLabel={offerTokenOption?.label}
           depositAssetIcon={offerTokenOption?.imageSrc}
-          action={
-            currentTx?.offerToken === tethEvmTokenAddress ? "Redeem" : "Mint"
-          }
+          action={actionOf(currentTx)}
         />
       )}
     </>

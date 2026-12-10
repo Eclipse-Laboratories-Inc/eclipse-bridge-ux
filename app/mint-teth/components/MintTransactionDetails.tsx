@@ -21,6 +21,8 @@ interface TransactionDetailsProps {
   depositAssetLabel: string | undefined;
   depositAssetIcon: string | undefined;
   action: "Mint" | "Redeem";
+  // Why the flow stopped, shown under the steps.
+  error?: string | null;
 }
 
 export const MintTransactionDetails: React.FC<TransactionDetailsProps> = ({
@@ -32,6 +34,7 @@ export const MintTransactionDetails: React.FC<TransactionDetailsProps> = ({
   depositAssetLabel,
   depositAssetIcon,
   action,
+  error,
 }) => {
   const [_, ethPrice] = useContext(EthereumDataContext) ?? [0, 0];
 
@@ -148,6 +151,15 @@ export const MintTransactionDetails: React.FC<TransactionDetailsProps> = ({
           </div>
         ))}
       </div>
+
+      {error && (
+        <div
+          className="w-full text-center text-[14px] text-[#EB4D4D]"
+          style={{ marginTop: "12px", padding: "0 10px" }}
+        >
+          {error}
+        </div>
+      )}
 
       <div
         className="flex w-full flex-col"

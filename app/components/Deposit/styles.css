@@ -603,6 +603,23 @@ input::placeholder {
   }
 }
 
+/* Small phones (360px and below): the chain name and the connected address
+   no longer fit side by side, and the address was cut off on the left. */
+@media (max-width: 360px) {
+  .network-info {
+    padding: 12px 10px;
+  }
+  .network-info img {
+    width: 34px !important;
+    height: 34px !important;
+    margin-right: 6px;
+  }
+  .network-info span,
+  .wallet-addresss {
+    font-size: 14px;
+  }
+}
+
 .dash-box {
   height: 1px; 
   background: repeating-linear-gradient(
@@ -874,6 +891,7 @@ input::placeholder {
 
 .reclaim-status {
   margin: 0;
+  overflow-wrap: break-word;
   font-size: 14px;
   font-weight: 500;
   color: #eb4d4d;

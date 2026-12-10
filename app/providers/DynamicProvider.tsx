@@ -1,6 +1,12 @@
 import { useWalletFilter } from "@/app/hooks/useWalletContext";
 import { convertRelayChainToDynamicNetwork } from "@/lib/relay";
 import { isDynamicEclipseNetworkId } from "@/lib/isDynamicEclipseNetworkId";
+import { patchSolanaDisconnect } from "@/lib/patchSolanaDisconnect";
+import {
+  ECLIPSE_NETWORK_HINT,
+  remindEclipseNetworkOnConnect,
+  setAuthFlowOpen,
+} from "@/app/components/EclipseNetworkHint";
 import { BitcoinWalletConnectors } from "@dynamic-labs/bitcoin";
 import { SolanaWalletConnectors } from "@dynamic-labs/solana";
 import { ETHERSCAN_TESTNET_URL } from "../components/constants";
@@ -107,6 +113,8 @@ const cssOverrides = `
   }
 `;
 
+patchSolanaDisconnect();
+
 export const eclipseWallets = [
   "backpacksol",
   "nightlysol",
@@ -122,7 +130,7 @@ export const DynamicProvider = (props: {
   chains: RelayChain[];
 }) => {
   const [isMobile, setIsMobile] = useState<boolean>(false);
-  const { setWalletFilter } = useWalletFilter();
+  const { walletFilter, setWalletFilter } = useWalletFilter();
   const eclipseWalletOnly = usePathname() === "/reclaim";
 
   useEffect(() => {
@@ -134,20 +142,22 @@ export const DynamicProvider = (props: {
           },
           welcome_view: {
             button: "Continue",
-            description: "Connect your Eclipse wallet to reclaim rent.",
+            description: `Connect your Eclipse wallet to reclaim rent. ${ECLIPSE_NETWORK_HINT}`,
             title: "Connect your Eclipse wallet",
           },
         }
       : {
+          // Name the chains here instead of using Dynamic's
+          // {{firstBlockchainName}}/{{secondBlockchainName}}: on mobile
+          // `bridgeChains` is empty, so those come out blank.
           summary_view: {
             connection_succeed:
-              "Congratulations on connecting both your {{firstBlockchainName}} and {{secondBlockchainName}} wallets",
+              "Congratulations on connecting both your Ethereum and Eclipse wallets",
             title: "Welcome to {{appName}}",
           },
           welcome_view: {
             button: "Get started",
-            description:
-              "You’ll need to connect both your {{firstBlockchainName}} and {{secondBlockchainName}} wallets to get started",
+            description: `You’ll need to connect both your Ethereum and Eclipse wallets to get started. ${ECLIPSE_NETWORK_HINT}`,
             title: "Connect to {{appName}}",
           },
         };
@@ -191,15 +201,21 @@ export const DynamicProvider = (props: {
         // Dynamic logs WARN-level noise while its wallet book loads ("Wallet book
         // is required", "exodusevm not found in wallet book"); keep real errors.
         logLevel: "ERROR",
+        // `walletFilter` is set when the swap widget asks to link a wallet for a
+        // given chain (see useOnLinkNewWallet), so the list shows only wallets
+        // that can be used there. It is cleared when the modal closes.
         walletsFilter: (wallets) =>
           wallets.filter((w) => {
-            if (
-              !eclipseWalletOnly &&
-              w.walletConnector.supportedChains.includes("EVM")
-            ) {
-              return true;
+            const isEclipseWallet = eclipseWallets.includes(w.key);
+            const isEvmWallet =
+              w.walletConnector.supportedChains.includes("EVM");
+            if (eclipseWalletOnly || walletFilter === "ECLIPSE") {
+              return isEclipseWallet;
             }
-            return eclipseWallets.includes(w.key);
+            if (walletFilter === "EVM") {
+              return isEvmWallet;
+            }
+            return isEvmWallet || isEclipseWallet;
           }),
         events: {
           onWalletRemoved: (args) => {
@@ -214,6 +230,7 @@ export const DynamicProvider = (props: {
             }
           },
           onAuthFlowOpen: () => {
+            setAuthFlowOpen(true);
             const depositBox = document.getElementsByClassName(
               "deposit-container",
             )[0] as HTMLElement;
@@ -225,6 +242,7 @@ export const DynamicProvider = (props: {
             mainContent.style.filter = "blur(3px)";
           },
           onAuthFlowClose: () => {
+            setAuthFlowOpen(false);
             const depositBox = document.getElementsByClassName(
               "deposit-container",
             )[0] as HTMLElement;
@@ -236,15 +254,9 @@ export const DynamicProvider = (props: {
             mainContent.style.filter = "";
             setWalletFilter(undefined);
           },
-          onWalletAdded: (args) => {
-            if (args.wallet.key.includes("backpack")) {
-              //@ts-ignore
-              window.backpack.connect({
-                //@ts-ignore
-                chainGenesisHash: "EAQLJCV2mh23BsK2P9oYpV5CHVLDNHTxY",
-              });
-            }
-          },
+        },
+        handlers: {
+          handleConnectedWallet: remindEclipseNetworkOnConnect,
         },
         environmentId: process.env.NEXT_PUBLIC_ENVIRONMENT_ID || "",
         newToWeb3WalletChainMap: eclipseWalletOnly

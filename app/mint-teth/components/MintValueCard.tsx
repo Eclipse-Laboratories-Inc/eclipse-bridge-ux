@@ -82,9 +82,11 @@ export function MintValueCard({
         )}
       </div>
       <div className="px-6 pt-4 flex flex-col">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-2">
           <input
-            className={`mint-input max-w-[250px] ${disabled ? "mint-input-disabled" : ""} ${
+            // min-w-0: on narrow phones the amount shrinks instead of
+            // running under the token selector.
+            className={`mint-input min-w-0 max-w-[250px] ${disabled ? "mint-input-disabled" : ""} ${
               isOverBalance ? "mint-input-error" : ""
             }`}
             value={inputValue}
@@ -102,11 +104,13 @@ export function MintValueCard({
             onChange={onChangeDepositAsset || (() => {})}
           />
         </div>
-        <div className="flex justify-between mt-2 mb-3">
+        {/* Wraps on narrow phones: the balance and shortcuts move under the USD
+            value, on the right. */}
+        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 mt-2 mb-3">
           <div>
             <p className="font-medium text-white/30">{usdValue}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 ml-auto">
             <div className="flex gap-2">
               <Image src="/wallet.svg" alt="wallet" width={18} height={18} />
               {loadingTethBalance ? (

@@ -7,6 +7,7 @@ import { Options } from "@/lib/networkUtils";
 import { useState } from "react";
 import { SkeletonTheme } from "react-loading-skeleton";
 import { ToastContainer } from "react-toastify";
+import { WalletNetworkWarning } from "@/app/components/WalletNetworkWarning";
 import { ReclaimContent } from "../components/Deposit/ReclaimContent";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
@@ -62,6 +63,7 @@ export default function ReclaimPage() {
               </div>
               <Footer />
             </div>
+            <WalletNetworkWarning />
             <ToastContainer
               autoClose={3000}
               closeOnClick={true}

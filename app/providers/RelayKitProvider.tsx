@@ -36,6 +36,10 @@ const theme: RelayKitTheme = {
       },
     },
   },
+  // The kit's default input text (gray12) is near-black on our dark modal.
+  input: {
+    color: "#fff",
+  },
   anchor: {
     color: "rgba(255, 255, 255, 0.3)",
     hover: {

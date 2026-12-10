@@ -263,6 +263,12 @@ button[aria-label="Multi wallet dropdown"]:not(:hover) .fa-chevron-down {
   font-family: 'IBM Plex Sans', sans-serif !important;
 }
 
+/* Our Tailwind preflight sets `input { color: inherit }` outside any layer, which
+   beats the kit's layered input color and leaves search text dark on the dark modal. */
+.relay-kit-reset input {
+  color: var(--relay-colors-input-color);
+}
+
 .relay-text_text-default.relay-font_body.relay-fw_500.relay-fs_14px {
   color: rgba(255, 255, 255, 0.60) !important;
   font-weight: 500 !important;
@@ -383,5 +389,47 @@ button[aria-label="Connect wallet"]  {
 .i-icon:active {
   svg path {
     stroke-opacity: 0.5;
+  }
+}
+
+/* On phones react-toastify pins its container to the top edge, over the
+   header: a toast that stays up (the wallet network warning) would cover the
+   page menu and wallet buttons. Start toasts below the header instead. */
+@media (max-width: 639px) {
+  .Toastify .Toastify__toast-container--top-center {
+    top: 63px;
+  }
+}
+
+/* On phones the page is often taller than the screen. Every page sets its
+   frame (#main-content) and the row under the header to the screen height, so
+   the content spilled out and the footer was drawn over the card's button.
+   Let both grow with their content instead. */
+@media (max-width: 639px) {
+  #main-content {
+    height: auto !important;
+    min-height: 100%;
+  }
+  #main-content > .flex-row.w-full {
+    height: auto !important;
+    flex: 1 0 auto;
+  }
+}
+
+/* Narrow phones: the footer links wrap instead of running together, and the
+   gas, ETH price and block numbers keep their icons but drop their labels. */
+@media (max-width: 360px) {
+  .legal-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 6px 10px;
+  }
+  .info-footer {
+    padding: 6px 10px;
+  }
+  .info-footer > div > span:first-of-type {
+    display: none;
   }
 }

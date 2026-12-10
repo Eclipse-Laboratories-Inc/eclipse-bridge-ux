@@ -15,7 +15,7 @@ export enum Tabs {
 
 function MintAndRedeem() {
   const [activeTab, setActiveTab] = useState<Tabs>(Tabs.Redeem);
-  const { transactions, isLoading } = useTransactions();
+  const { transactions, isLoading, refresh } = useTransactions();
 
   return (
     <>
@@ -54,6 +54,8 @@ function MintAndRedeem() {
                 style={{ width: "131px" }}
                 onClick={() => {
                   setActiveTab(Tabs.Activity);
+                  // Pick up a mint or redeem made since the list was loaded.
+                  refresh();
                 }}
               >
                 <Activity activityClassName="" />

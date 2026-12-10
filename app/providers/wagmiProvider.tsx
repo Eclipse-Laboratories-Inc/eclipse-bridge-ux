@@ -28,7 +28,7 @@ export const WagmiProvider = (props: WagmiProviderProps) => {
     queryRelayChains(relayApiUrl(), {}).then((data) => {
       const eclipseChain = data.chains?.find((chain) => chain.id === 9286185);
       if (eclipseChain) {
-        eclipseChain.explorerUrl = "https://eclipsescan.xyz";
+        eclipseChain.explorerUrl = "https://explorer.eclipse.xyz";
       }
       const apiChains =
         data.chains

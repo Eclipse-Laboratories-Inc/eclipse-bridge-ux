@@ -1,15 +1,13 @@
 "use client";
 import "@/app/globals.css";
 import { SolanaWalletConnectors } from "@dynamic-labs/solana";
-import { IBM_Plex_Sans } from "next/font/google";
 import { isDynamicEclipseNetworkId } from "@/lib/isDynamicEclipseNetworkId";
 import { GasProviders } from "@/app/providers/GasProviders";
 import { DynamicContextProvider } from "@dynamic-labs/sdk-react-core";
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-});
+import {
+  remindEclipseNetworkOnConnect,
+  setAuthFlowOpen,
+} from "@/app/components/EclipseNetworkHint";
 
 // TODO: maybe we can read it from a file
 const cssOverrides = `
@@ -91,7 +89,7 @@ const eclipseWallets = [
   "bybitwalletsol",
   "bitgetwalletsol",
   "fordefisol",
-  "gatewalletsol"
+  "gatewalletsol",
 ];
 export default function ClientLayout({
   children,
@@ -101,81 +99,70 @@ export default function ClientLayout({
   // TODO
 
   return (
-    <html lang="en">
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </head>
-      <DynamicContextProvider
-        settings={{
-          walletsFilter: (wallets) =>
-            wallets.filter((w) => {
-              return eclipseWallets.includes(w.key);
-            }),
-          events: {
-            onAuthFlowOpen: () => {
-              const depositBox = document.getElementsByClassName(
-                "deposit-container",
-              )[0] as HTMLElement;
-              depositBox.style.transform = "scale(0.9)";
+    <DynamicContextProvider
+      settings={{
+        walletsFilter: (wallets) =>
+          wallets.filter((w) => {
+            return eclipseWallets.includes(w.key);
+          }),
+        events: {
+          onAuthFlowOpen: () => {
+            setAuthFlowOpen(true);
+            const depositBox = document.getElementsByClassName(
+              "deposit-container",
+            )[0] as HTMLElement;
+            depositBox.style.transform = "scale(0.9)";
 
-              const mainContent = document.getElementById(
-                "main-content",
-              ) as HTMLElement;
-              mainContent.style.filter = "blur(3px)";
-            },
-            onAuthFlowClose: () => {
-              const depositBox = document.getElementsByClassName(
-                "deposit-container",
-              )[0] as HTMLElement;
-              depositBox.style.transform = "";
+            const mainContent = document.getElementById(
+              "main-content",
+            ) as HTMLElement;
+            mainContent.style.filter = "blur(3px)";
+          },
+          onAuthFlowClose: () => {
+            setAuthFlowOpen(false);
+            const depositBox = document.getElementsByClassName(
+              "deposit-container",
+            )[0] as HTMLElement;
+            depositBox.style.transform = "";
 
-              const mainContent = document.getElementById(
-                "main-content",
-              ) as HTMLElement;
-              mainContent.style.filter = "";
-            },
-            onWalletAdded: (args) => {
-              if (args.wallet.key.includes("backpack")) {
-                //@ts-ignore
-                window.backpack.connect({
-                  //@ts-ignore
-                  chainGenesisHash: "EAQLJCV2mh23BsK2P9oYpV5CHVLDNHTxY",
-                });
-              }
+            const mainContent = document.getElementById(
+              "main-content",
+            ) as HTMLElement;
+            mainContent.style.filter = "";
+          },
+        },
+        handlers: {
+          handleConnectedWallet: remindEclipseNetworkOnConnect,
+        },
+        environmentId: process.env.NEXT_PUBLIC_ENVIRONMENT_ID || "",
+        walletConnectors: [SolanaWalletConnectors],
+        mobileExperience: "redirect",
+        recommendedWallets: [
+          { walletKey: "backpacksol", label: "Recommended" },
+        ],
+        initialAuthenticationMode: "connect-only",
+        displaySiweStatement: true,
+        privacyPolicyUrl: "https://www.eclipse.xyz/privacy-policy",
+        termsOfServiceUrl: "https://www.eclipse.xyz/terms",
+        overrides: {
+          solNetworks: (networks) => {
+            return networks.filter((n) =>
+              isDynamicEclipseNetworkId(parseInt(n.networkId.toString())),
+            );
+          },
+          evmNetworks: (_: any) => {
+            return [];
+          },
+          chainDisplayValues: {
+            solana: {
+              displayName: "Eclipse",
             },
           },
-          environmentId: process.env.NEXT_PUBLIC_ENVIRONMENT_ID || "",
-          walletConnectors: [SolanaWalletConnectors],
-          mobileExperience: "redirect",
-          recommendedWallets: [
-            { walletKey: "backpackeclipse", label: "Recommended" },
-          ],
-          initialAuthenticationMode: "connect-only",
-          displaySiweStatement: true,
-          privacyPolicyUrl: "https://www.eclipse.xyz/privacy-policy",
-          termsOfServiceUrl: "https://www.eclipse.xyz/terms",
-          overrides: {
-            solNetworks: (networks) => {
-              return networks.filter((n) =>
-                isDynamicEclipseNetworkId(parseInt(n.networkId.toString())),
-              );
-            },
-            evmNetworks: (_: any) => {
-              return [];
-            },
-            chainDisplayValues: {
-              solana: {
-                displayName: "Eclipse",
-              },
-            },
-          },
-          cssOverrides,
-        }}
-      >
-        <GasProviders>
-          <body className={ibmPlexSans.className}>{children}</body>
-        </GasProviders>
-      </DynamicContextProvider>
-    </html>
+        },
+        cssOverrides,
+      }}
+    >
+      <GasProviders>{children}</GasProviders>
+    </DynamicContextProvider>
   );
 }

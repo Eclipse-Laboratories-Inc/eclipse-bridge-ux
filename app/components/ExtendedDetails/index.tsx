@@ -129,8 +129,10 @@ const ExtendedDetails: React.FC<ExtendedDetailsProps> = ({
             {target}
           </div>
         </div>
-        <div className="amount-sum flex flex-row justify-between items-center">
-          <div className="flex gap-[4px]">
+        {/* Narrow phones: the time and fee move under Receive, on the right,
+            rather than squeezing "~5 mins" onto two lines. */}
+        <div className="amount-sum flex flex-row flex-wrap justify-between items-center gap-x-3 gap-y-1">
+          <div className="flex gap-[4px] whitespace-nowrap">
             <span style={{ color: "rgba(255, 255, 255, 0.3)" }}>
               {isWithdraw ? "Receive (est.)" : "Receive"}
             </span>
@@ -150,7 +152,7 @@ const ExtendedDetails: React.FC<ExtendedDetailsProps> = ({
               <span>&nbsp;ETH</span>
             </span>
           </div>
-          <div className="flex flex-row items-center" style={{ gap: "8px" }}>
+          <div className="flex flex-row items-center ml-auto whitespace-nowrap" style={{ gap: "8px" }}>
             <div className="flex items-center gap-[4px]">
               <TimeIcon />
               <span className="tgreen">

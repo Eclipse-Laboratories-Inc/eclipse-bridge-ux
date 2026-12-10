@@ -15,6 +15,7 @@ import { TransactionProvider } from "./components/TransactionPool";
 import { SkeletonTheme } from "react-loading-skeleton";
 import { Options } from "@/lib/networkUtils";
 import { ToastContainer } from "react-toastify";
+import { WalletNetworkWarning } from "@/app/components/WalletNetworkWarning";
 
 import "react-toastify/dist/ReactToastify.min.css";
 
@@ -55,6 +56,7 @@ export default function Main() {
                   </div>
                   <Footer />
                 </div>
+                <WalletNetworkWarning />
                 <ToastContainer
                   autoClose={3000}
                   closeOnClick={true}

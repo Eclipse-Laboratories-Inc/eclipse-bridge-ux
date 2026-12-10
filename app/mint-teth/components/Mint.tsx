@@ -3,6 +3,7 @@ import {
   composeEtherscanUrl,
   useNetwork,
 } from "@/app/contexts/NetworkContext";
+import { mainnetPublicClient } from "@/lib/mainnetPublicClient";
 import { useWalletClient, useWallets } from "@/app/hooks";
 import { generateTxObjectForDetails } from "@/lib/activityUtils";
 import { solanaToBytes32 } from "@/lib/solanaUtils";
@@ -19,10 +20,8 @@ import {
   Account,
   Address,
   Chain,
-  createPublicClient,
   erc20Abi,
   formatUnits,
-  http,
   parseEther,
   parseUnits,
   Transport,
@@ -98,13 +97,7 @@ export function Mint() {
   ///////////////////////
   // Derived values
   ///////////////////////
-  const publicClient = createPublicClient({
-    chain: mainnet,
-    transport: http(
-      "https://empty-responsive-patron.quiknode.pro/91dfa8475605dcdec9afdc8273578c9f349774a1/",
-    ),
-    cacheTime: 0,
-  });
+  const publicClient = mainnetPublicClient;
   const formattedTokenBalance = formatUnits(tokenBalanceAsBigInt, 18);
   const depositAmountAsBigInt = parseUnits(depositAmount, 18);
   const exchangeRateAsBigInt = BigInt(assetPerTethRate);
@@ -381,6 +374,9 @@ export function Mint() {
     } catch (error) {
       setApproveStatus(StepStatus.FAILED);
       console.error(error);
+      // Without an allowance the deposit cannot go through, so stop here
+      // (for example when the user rejects the approval in the wallet).
+      return;
     }
 
     try {

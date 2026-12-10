@@ -4,7 +4,7 @@ import { getTokenBalance } from "@/lib/solanaUtils"
 import { Connection } from '@solana/web3.js';
 import { useWallets } from "@/app/hooks/useWallets";
 import { fetchOctaneConfig } from '@/lib/octaneUtils';
-import { fetchTokenPrice } from '@/lib/priceUtils';
+import { fetchSolPrice, fetchTethPrice, fetchTokenPrice } from '@/lib/priceUtils';
 
 export type Token = {
   icon: string,
@@ -14,6 +14,7 @@ export type Token = {
   fee: BigInt,
   mint: string,
   balance?: bigint,
+  // USD price. Undefined until it loads; Get Gas stays off for the token until then.
   price?: number
 }
 
@@ -48,7 +49,6 @@ const initialTokens: Record<string, Token> = {
     decimals: 9,
     fee: BigInt(0),
     balance: BigInt(0),
-    price: 180 
   },
   tETH: {
     name: "Turbo ETH", 
@@ -58,18 +58,23 @@ const initialTokens: Record<string, Token> = {
     decimals: 9,
     fee: BigInt(0),
     balance: BigInt(0),
-    price: 2850 
   },
 };
 
 export interface TManagerType {
   tokens: Record<string, Token>; 
+  // USD price of ETH, the token the Gas Station pays out
+  ethPrice?: number;
 }
+
+// Relay's address for native ETH on Eclipse
+const NATIVE_ETH_ADDRESS = "11111111111111111111111111111111";
 
 export const TokenManagerContext = createContext<TManagerType | undefined>(undefined);
 
 export const TMProvider = ({ children } : { children: ReactNode}) => {
   const [tokens, setTokens] = useState(initialTokens);
+  const [ethPrice, setEthPrice] = useState<number>();
   const { solWallet } = useWallets(); 
 
   useEffect(() => {
@@ -79,8 +84,21 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
       const balSol  = await getTokenBalance(tokens.SOL.mint , solWallet?.address || "")
       const balTeth  = await getTokenBalance(tokens.tETH.mint , solWallet?.address || "")
 
-      const [tethPrice, solPrice] = await fetchTokenPrice()
+      // A price that fails to load keeps its last value (none at first, which
+      // turns Get Gas off for that token); it must not hold back the balances.
+      const logFailure = (e: unknown) => {
+        console.error("Could not load a Gas Station token price", e);
+        return undefined;
+      };
+      const [nativeEthPrice, solPrice] = await Promise.all([
+        fetchTokenPrice(NATIVE_ETH_ADDRESS).catch(logFailure),
+        fetchSolPrice().catch(logFailure),
+      ]);
+      const tethPrice = nativeEthPrice
+        ? await fetchTethPrice(nativeEthPrice).catch(logFailure)
+        : undefined;
 
+      if (nativeEthPrice) setEthPrice(nativeEthPrice);
       setTokens((prevTokens) => ({
           ...prevTokens,
           USDC: {
@@ -90,14 +108,14 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
           SOL: {
             ...prevTokens.SOL,
             balance: BigInt(balSol || 0),
-            price: Number(solPrice) 
+            price: solPrice ?? prevTokens.SOL.price
           },
           tETH: {
             ...prevTokens.tETH,
             balance: BigInt(balTeth || 0),
-            price: Number(tethPrice) 
+            price: tethPrice ?? prevTokens.tETH.price
           }
-        })); 
+        }));
     }
 
     const fetchFeeInfo = async () => {
@@ -121,7 +139,8 @@ export const TMProvider = ({ children } : { children: ReactNode}) => {
 
   return (
     <TokenManagerContext.Provider value={{ 
-        tokens
+        tokens,
+        ethPrice
       }}>
       {children}
     </TokenManagerContext.Provider>

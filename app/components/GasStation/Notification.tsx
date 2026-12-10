@@ -56,6 +56,8 @@ interface NotificationProps extends PropsWithChildren {
   type: "pending" | "success" | "error" | undefined;
   title: string;
   classNames?: string;
+  /** Phones: put the children (a button) under the title, not beside it. */
+  stackOnPhone?: boolean;
 }
 
 const NOTIFICATION_TYPE_TO_ICON: Record<
@@ -74,17 +76,34 @@ export const Notification: React.FC<NotificationProps> = ({
   title,
   children,
   classNames = "",
+  stackOnPhone = false,
 }) => {
+  const text = (
+    <span className="min-w-0 text-white text-[16px] font-medium [overflow-wrap:anywhere]">{title}</span>
+  );
   return (
     <div
       className={
-        "flex rounded-[70px] items-center gap-[10px] border-[1px] border-[#ffffff1a] px-[15px] py-[10px] " +
+        // Never wider than the screen: an error can carry a long key or hash
+        // with no spaces, which wraps instead of pushing the page sideways.
+        // A smaller radius on phones, where the text often runs to more lines:
+        // one line is about 46px tall, so it still reads as a pill.
+        "flex rounded-[70px] max-sm:rounded-[24px] items-center gap-[10px] border-[1px] border-[#ffffff1a] px-[15px] py-[10px] max-w-[calc(100vw-20px)] " +
         classNames
       }
     >
-      {type && NOTIFICATION_TYPE_TO_ICON[type]}
-      <span className="text-white text-[16px] font-medium">{title}</span>
-      {children}
+      {type && <span className="shrink-0">{NOTIFICATION_TYPE_TO_ICON[type]}</span>}
+      {stackOnPhone ? (
+        <div className="flex min-w-0 flex-col items-start gap-[8px] sm:flex-row sm:items-center sm:gap-[10px]">
+          {text}
+          {children}
+        </div>
+      ) : (
+        <>
+          {text}
+          {children}
+        </>
+      )}
     </div>
   );
 };
@@ -123,7 +142,7 @@ export const GasStationNotification: React.FC<{
     <Notification
       type={type}
       title={txState}
-      classNames="mt-[-111px] bg-[#ffffff0d] h-[46px]"
+      classNames="mt-[-111px] bg-[#ffffff0d] min-h-[46px]"
     >
       {txId && (
         <a

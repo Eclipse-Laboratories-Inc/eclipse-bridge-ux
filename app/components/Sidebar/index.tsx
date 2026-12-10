@@ -1,22 +1,10 @@
 import "./sidebar.css";
 import Link from "next/link";
-import {
-  BridgeIcon,
-  ReclaimIcon,
-  TethIcon,
-  ScanIcon,
-  GasStationIcon,
-  EcosystemIcon,
-  TusdIcon,
-} from "@/app/components/icons";
 import { NetworkSwitcher } from "../Deposit/NetworkSwitcher";
 import { useState, type ReactNode } from "react";
-import { toKebabCase } from "@/lib/stringUtils";
 import { usePathname } from "next/navigation";
-import {
-  composeEclipsescanUrl,
-  useNetwork,
-} from "@/app/contexts/NetworkContext";
+import { useNetwork } from "@/app/contexts/NetworkContext";
+import { NAV_ITEMS, isCurrentPage, isExternalHref, navHref } from "./navItems";
 
 const ToggleIcon: React.FC<{ isExtended: boolean }> = ({ isExtended }) => {
   return (
@@ -52,24 +40,18 @@ const SidebarItem: React.FC<{
   const { selectedOption } = useNetwork();
   const [hover, setHover] = useState(false);
   const pathName = usePathname();
-  let targetHref = toKebabCase(name);
-  if (targetHref === "eclipsescan") {
-    targetHref = composeEclipsescanUrl(selectedOption);
-  }
-  if (targetHref === "ecosystem") {
-    targetHref = "https://www.eclipse.xyz/ecosystem";
-  }
+  const targetHref = navHref(name, selectedOption);
 
   return (
     <Link
       href={targetHref}
-      target={targetHref.includes("https") ? "_blank" : ""}
+      target={isExternalHref(targetHref) ? "_blank" : ""}
       // Prefetching makes the browser preload other pages' CSS, which Chrome
       // reports as "preloaded but not used" on every page.
       prefetch={false}
     >
       <div
-        className={`side-item flex flex-row items-center ${pathName.slice(1) === toKebabCase(name) ? "highlight-icon" : ""}`}
+        className={`side-item flex flex-row items-center ${isCurrentPage(pathName, name) ? "highlight-icon" : ""}`}
         style={{
           gap: "11px",
           padding: isExtended ? "4px" : "0px",
@@ -130,41 +112,14 @@ export const Sidebar: React.FC<{
           className="sidebar-tabs flex flex-col"
           style={{ marginTop: "14px", marginLeft: "14px" }}
         >
-          <SidebarItem
-            isExtended={isExtended}
-            name="Bridge"
-            icon={<BridgeIcon />}
-          />
-          <SidebarItem
-            isExtended={isExtended}
-            name="Reclaim"
-            icon={<ReclaimIcon />}
-          />
-          <SidebarItem
-            isExtended={isExtended}
-            name="Gas Station"
-            icon={<GasStationIcon />}
-          />
-          <SidebarItem
-            isExtended={isExtended}
-            name="Mint tETH"
-            icon={<TethIcon />}
-          />
-          <SidebarItem
-            isExtended={isExtended}
-            name="Mint tUSD"
-            icon={<TusdIcon />}
-          />
-          <SidebarItem
-            isExtended={isExtended}
-            name="Eclipsescan"
-            icon={<ScanIcon />}
-          />
-          <SidebarItem
-            isExtended={isExtended}
-            name="Ecosystem"
-            icon={<EcosystemIcon />}
-          />
+          {NAV_ITEMS.map(({ name, icon }) => (
+            <SidebarItem
+              key={name}
+              isExtended={isExtended}
+              name={name}
+              icon={icon}
+            />
+          ))}
         </div>
       </div>
       <div

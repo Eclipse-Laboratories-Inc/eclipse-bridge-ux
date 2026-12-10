@@ -6,15 +6,24 @@ import { isSolanaWallet } from "@dynamic-labs/solana";
 import { adaptSolanaWallet } from "@relayprotocol/relay-svm-wallet-adapter";
 import { isEthereumWallet } from "@dynamic-labs/ethereum";
 import { isEclipseWallet } from "@dynamic-labs/eclipse";
+import { Connection, VersionedTransaction } from "@solana/web3.js";
+import { useNetwork } from "@/app/contexts/NetworkContext";
+import { ECLIPSE_CHAIN_ID, signAndSendOnEclipse } from "@/lib/eclipseSend";
 
 export const useAdaptedWallet = (
   wallet: Wallet<WalletConnectorCore.WalletConnector> | null
 ) => {
+  const { eclipseRpc } = useNetwork();
   const [adaptedWallet, setAdaptedWallet] = useState<
     AdaptedWallet | undefined
   >();
 
   useEffect(() => {
+    // Ignore a result that arrives after the wallet has changed again.
+    let cancelled = false;
+    const setResult = (result: AdaptedWallet | undefined) => {
+      if (!cancelled) setAdaptedWallet(result);
+    };
     const adaptWallet = async () => {
       try {
         if (wallet !== null) {
@@ -23,27 +32,36 @@ export const useAdaptedWallet = (
             const walletClient = await wallet.getWalletClient();
             adaptedWallet = adaptViemWallet(walletClient);
           } else if (isSolanaWallet(wallet) || isEclipseWallet(wallet)) {
-            const connection = await (wallet as any).getConnection();
+            // The app's SVM wallets are Dynamic Solana connectors limited to the
+            // Eclipse network (see DynamicProvider), and the swap widget only lets
+            // them send from Eclipse. Bind the adapter to Eclipse and use our own
+            // Eclipse connection, so neither depends on the network the wallet
+            // extension happens to be set to.
             const signer = await (wallet as any).getSigner();
-            const _chainId = isEclipseWallet(wallet) ? 9286185 : 792703809;
+            const connection = new Connection(eclipseRpc, "confirmed");
 
             adaptedWallet = adaptSolanaWallet(
               wallet.address,
-              _chainId,
+              ECLIPSE_CHAIN_ID,
               connection,
-              signer.signAndSendTransaction
+              (transaction: VersionedTransaction) =>
+                signAndSendOnEclipse(connection, signer, transaction, wallet.key)
             );
           }
-          setAdaptedWallet(adaptedWallet);
+          setResult(adaptedWallet);
         } else {
-          setAdaptedWallet(undefined);
+          setResult(undefined);
         }
       } catch (e) {
-        setAdaptedWallet(undefined);
+        console.error("Could not adapt the primary wallet for Relay", e);
+        setResult(undefined);
       }
     };
     adaptWallet();
-  }, [wallet, wallet?.address]);
+    return () => {
+      cancelled = true;
+    };
+  }, [wallet, wallet?.address, eclipseRpc]);
 
   return adaptedWallet;
 };
