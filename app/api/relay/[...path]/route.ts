@@ -39,6 +39,8 @@ const UPSTREAM_TIMEOUT_MS = 15_000;
 const CACHE_TTL_SECONDS: Record<string, number> = {
     chains: 3600,
     'requests/v3': 60,
+    // The same for every visitor; each open Gas Station asks every 20 s.
+    'currencies/token/price/v2': 30,
 };
 
 type Rejection = { status: number; message: string; reason: string };
