@@ -119,7 +119,7 @@ export function MintValueCard({
           </div>
           <div className="flex gap-2 ml-auto">
             <div className="flex gap-2">
-              <Image src="/wallet.svg" alt="wallet" width={18} height={18} />
+              <Image src="/wallet.svg" alt="wallet" width={18} height={19} className="self-center shrink-0" />
               {loadingTethBalance ? (
                 <Skeleton width={75} height={18} />
               ) : (
