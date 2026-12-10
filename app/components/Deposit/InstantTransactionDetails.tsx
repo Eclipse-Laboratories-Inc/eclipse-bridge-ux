@@ -16,14 +16,14 @@ const TxInfo: React.FC<{
   assetIcon?: string;
 }> = ({ name, grayText, greenText, redText, assetIcon }) => {
   return (
-    <div className="flex flex-row justify-between items-center gap-2">
-      <span className="info-name">{name}</span>
-      <div className="flex flex-row flex-wrap justify-end gap-x-2">
+    <div className="flex flex-row justify-between items-center gap-3">
+      <span className="info-name whitespace-nowrap">{name}</span>
+      <div className="flex flex-row flex-wrap justify-end gap-x-2 text-right">
         {assetIcon && (
           <img src={assetIcon} className="w-[16px] h-[16px]" alt="" />
         )}
-        { grayText && <span className="gray-text font-medium"> {grayText} </span> }
-        { greenText && <span className="green-text"> {greenText} </span> }
+        { grayText && <span className="gray-text font-medium whitespace-nowrap"> {grayText} </span> }
+        { greenText && <span className="green-text whitespace-nowrap"> {greenText} </span> }
         { redText && <span className="text-base font-medium text-[#EC796B]">{redText}</span>}
       </div>
     </div>

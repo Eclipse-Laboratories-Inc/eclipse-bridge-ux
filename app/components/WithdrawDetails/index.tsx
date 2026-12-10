@@ -88,11 +88,11 @@ const TxInfo: React.FC<{
   greenText: string;
 }> = ({ name, grayText, greenText }) => {
   return (
-    <div className="flex flex-row justify-between items-center">
-      <span className="info-name">{name}</span>
-      <div className="flex flex-row gap-2">
-        <span className="gray-text"> {grayText} </span>
-        <span className="green-text"> {greenText} </span>
+    <div className="flex flex-row justify-between items-center gap-3">
+      <span className="info-name whitespace-nowrap">{name}</span>
+      <div className="flex flex-row flex-wrap justify-end gap-x-2 text-right">
+        <span className="gray-text whitespace-nowrap"> {grayText} </span>
+        <span className="green-text whitespace-nowrap"> {greenText} </span>
       </div>
     </div>
   );
