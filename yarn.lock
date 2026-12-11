@@ -5035,19 +5035,19 @@
     "@sentry-internal/browser-utils" "9.12.0"
     "@sentry/core" "9.12.0"
 
-"@sentry-internal/tracing@7.116.0":
-  version "7.116.0"
-  resolved "https://registry.npmjs.org/@sentry-internal/tracing/-/tracing-7.116.0.tgz"
-  integrity sha512-y5ppEmoOlfr77c/HqsEXR72092qmGYS4QE5gSz5UZFn9CiinEwGfEorcg2xIrrCuU7Ry/ZU2VLz9q3xd04drRA==
-  dependencies:
-    "@sentry/core" "7.116.0"
-    "@sentry/types" "7.116.0"
-    "@sentry/utils" "7.116.0"
-
 "@sentry/babel-plugin-component-annotate@3.2.4":
   version "3.2.4"
   resolved "https://registry.npmjs.org/@sentry/babel-plugin-component-annotate/-/babel-plugin-component-annotate-3.2.4.tgz"
   integrity sha512-yBzRn3GEUSv1RPtE4xB4LnuH74ZxtdoRJ5cmQ9i6mzlmGDxlrnKuvem5++AolZTE9oJqAD3Tx2rd1PqmpWnLoA==
+
+"@sentry/browser-utils@11.24.0":
+  version "11.24.0"
+  resolved "https://registry.yarnpkg.com/@sentry/browser-utils/-/browser-utils-11.24.0.tgz#d026fd40034429a1614cf5b30e82a883ee3f7965"
+  integrity sha512-l4BdNeou22JbZAa3C9v8H/cqtvnIFB9sf2AxA25pu6SPBA6+Eleys9JjqUNP8baaFUT9pW2Lv9gKLoh88oTplg==
+  dependencies:
+    "@sentry/conventions" "^0.37.0"
+    "@sentry/core" "11.24.0"
+    web-vitals "^6.2.3"
 
 "@sentry/browser@9.12.0":
   version "9.12.0"
@@ -5128,13 +5128,17 @@
     "@sentry/cli-win32-i686" "2.42.2"
     "@sentry/cli-win32-x64" "2.42.2"
 
-"@sentry/core@7.116.0":
-  version "7.116.0"
-  resolved "https://registry.npmjs.org/@sentry/core/-/core-7.116.0.tgz"
-  integrity sha512-J6Wmjjx+o7RwST0weTU1KaKUAlzbc8MGkJV1rcHM9xjNTWTva+nrcCM3vFBagnk2Gm/zhwv3h0PvWEqVyp3U1Q==
+"@sentry/conventions@^0.37.0":
+  version "0.37.0"
+  resolved "https://registry.yarnpkg.com/@sentry/conventions/-/conventions-0.37.0.tgz#1eda93b59b5b8ec77d263278f40ea39058f03c55"
+  integrity sha512-5bJK79u1g3ATUn9pbv7v5DrBSBjc30Ae9NkjSj6YhR6PlZO80gHyppXnl7O6hsujwuRHhb9hVWIUA1dlkD1YFQ==
+
+"@sentry/core@11.24.0":
+  version "11.24.0"
+  resolved "https://registry.yarnpkg.com/@sentry/core/-/core-11.24.0.tgz#52592d14bcb7689c5d66071a1511e413b2f4bff3"
+  integrity sha512-iDz/1vLF9CmJlZhhiK8I8lr6T2F0o+1A6SiniP65rnYc/3HmYJkwIeQtEGoDLN7KnHwAHH3UQKCMqz44/gzgAA==
   dependencies:
-    "@sentry/types" "7.116.0"
-    "@sentry/utils" "7.116.0"
+    "@sentry/conventions" "^0.37.0"
 
 "@sentry/core@9.12.0":
   version "9.12.0"
@@ -5217,27 +5221,13 @@
     "@sentry/core" "9.12.0"
     hoist-non-react-statics "^3.3.2"
 
-"@sentry/replay@^7.116.0":
-  version "7.116.0"
-  resolved "https://registry.npmjs.org/@sentry/replay/-/replay-7.116.0.tgz"
-  integrity sha512-OrpDtV54pmwZuKp3g7PDiJg6ruRMJKOCzK08TF7IPsKrr4x4UQn56rzMOiABVuTjuS8lNfAWDar6c6vxXFz5KA==
+"@sentry/replay@^11.24.0":
+  version "11.24.0"
+  resolved "https://registry.yarnpkg.com/@sentry/replay/-/replay-11.24.0.tgz#b2f377a4b8215b4f82ea67d87241c0f7bd7da0e6"
+  integrity sha512-ASqeb0sWFgq6J+qyKiUSMwR/Y4Qz8adE+mYWGapSLPQtJ+DlbHui3mYMjeHz0RD//C4e81r/aaKXQegfrrAiZg==
   dependencies:
-    "@sentry-internal/tracing" "7.116.0"
-    "@sentry/core" "7.116.0"
-    "@sentry/types" "7.116.0"
-    "@sentry/utils" "7.116.0"
-
-"@sentry/types@7.116.0":
-  version "7.116.0"
-  resolved "https://registry.npmjs.org/@sentry/types/-/types-7.116.0.tgz"
-  integrity sha512-QCCvG5QuQrwgKzV11lolNQPP2k67Q6HHD9vllZ/C4dkxkjoIym8Gy+1OgAN3wjsR0f/kG9o5iZyglgNpUVRapQ==
-
-"@sentry/utils@7.116.0":
-  version "7.116.0"
-  resolved "https://registry.npmjs.org/@sentry/utils/-/utils-7.116.0.tgz"
-  integrity sha512-Vn9fcvwTq91wJvCd7WTMWozimqMi+dEZ3ie3EICELC2diONcN16ADFdzn65CQQbYwmUzRjN9EjDN2k41pKZWhQ==
-  dependencies:
-    "@sentry/types" "7.116.0"
+    "@sentry/browser-utils" "11.24.0"
+    "@sentry/core" "11.24.0"
 
 "@sentry/vercel-edge@9.12.0":
   version "9.12.0"
@@ -15136,6 +15126,11 @@ wagmi@^2.15.6:
     "@wagmi/connectors" "6.2.0"
     "@wagmi/core" "2.22.1"
     use-sync-external-store "1.4.0"
+
+web-vitals@^6.2.3:
+  version "6.2.3"
+  resolved "https://registry.yarnpkg.com/web-vitals/-/web-vitals-6.2.3.tgz#8581188b2a46875d04b9536ab06b352e3a0468b8"
+  integrity sha512-Dmy+vdO1UPMqXiAtZSNayhl4f794Bxfd94W4HIj2HlYtczEQfEOon969memlcpcHrTuOKLa5baFjX7WbgmOq+A==
 
 web3-bzz@1.10.4:
   version "1.10.4"
