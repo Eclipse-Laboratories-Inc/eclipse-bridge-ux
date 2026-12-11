@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Options, toOptionsLower } from './networkUtils';
+import { Options } from './networkUtils';
 
 interface IEthereumData {
     blockNumber: number | null;
@@ -29,8 +29,6 @@ const useEthereumData = (chain: Options) => {
                 clearInterval(intervalId)
             }
 
-            const chainLower = toOptionsLower(chain)
-            
             const fetchData = async () => {
                 try {
                     const now = new Date().getTime();
@@ -42,8 +40,9 @@ const useEthereumData = (chain: Options) => {
                         return;
                     }
     
-                    console.log('Fetching Ethereum data...');
-                    const response = await fetch(`/api/ethereum-data?chain=${chainLower}`);
+                    // Ethereum mainnet data whichever network is selected, so no
+                    // chain param: one CDN cache entry serves everyone.
+                    const response = await fetch('/api/ethereum-data');
                     if (!response.ok) {
                         throw new Error('Failed to fetch Ethereum data');
                     }
