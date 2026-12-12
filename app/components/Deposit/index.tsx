@@ -11,6 +11,7 @@ import { Activity, Loading, InstantIcon } from "../icons";
 import "./styles.css";
 import { DepositContent } from "./DepositContent";
 import { ActivityContent } from "./ActivityContent";
+import { ClaimableWithdrawalReminder } from "./ClaimableWithdrawalReminder";
 import { RelaySwapWidget } from "@/app/components/Deposit/RelaySwapWidget";
 import { useTransaction } from "../TransactionPool";
 import { ThirdpartyBridgesPill } from "../ThirdpartyBridgeModal";
@@ -130,6 +131,11 @@ const Deposit: React.FC<DepositProps> = ({ amountEther, setAmountEther }) => {
           )}
         </div>
       </div>
+      <ClaimableWithdrawalReminder
+        isActivityTab={activeTab === Tabs.Activity}
+        isDialogOpen={isModalOpen || isThirdpartyBridgeModalOpen}
+        onView={() => setActiveTab(Tabs.Activity)}
+      />
       <div
         onClick={() => setIsThirdpartyBridgeModalOpen(true)}
         className="mt-[20px]"
