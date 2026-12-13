@@ -15,6 +15,13 @@
     "@gql.tada/internal" "^1.2.1"
     graphql "^15.5.0 || ^16.0.0 || ^17.0.0"
 
+"@ably/msgpack-js@^0.4.0":
+  version "0.4.1"
+  resolved "https://registry.yarnpkg.com/@ably/msgpack-js/-/msgpack-js-0.4.1.tgz#81526bdea5362ca57c112356899a5e506a34b760"
+  integrity sha512-Sjxj6SOr17hExAVrsycN7u6oV4PhZcK7Z2S8dM71CH/butgO47cSo/TL6FJPCXUyDAzKkOWjMUpJGyZkEpyu4Q==
+  dependencies:
+    bops "^1.0.1"
+
 "@adraffy/ens-normalize@^1.10.1":
   version "1.11.0"
   resolved "https://registry.npmjs.org/@adraffy/ens-normalize/-/ens-normalize-1.11.0.tgz"
@@ -1396,6 +1403,11 @@
   resolved "https://registry.yarnpkg.com/@dynamic-labs-sdk/assert-package-version/-/assert-package-version-0.1.0-alpha.23.tgz#9ff37ba93223f7f259201a00899b9a916a8bc553"
   integrity sha512-0KuiXqnplX0+jB/arO9NecjL7nJkmdc2eRW3L0wCyJFCi/wNlH4ceOLTNgY0p/VNlBcXYjUw5HiJ5zxvORcUTA==
 
+"@dynamic-labs-sdk/assert-package-version@1.55.0":
+  version "1.55.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-sdk/assert-package-version/-/assert-package-version-1.55.0.tgz#a0ba4e56926f4f54cef4eccb6bfb6c214de0dc1a"
+  integrity sha512-I1nJzOD3/79OG5zOejCJzMakz/4wbe69kLWG6fgFngw30fkInx1WvtupBESnxKK/RkVlzx9F1zkhBRBdSa9XkQ==
+
 "@dynamic-labs-sdk/client@0.1.0-alpha.23":
   version "0.1.0-alpha.23"
   resolved "https://registry.yarnpkg.com/@dynamic-labs-sdk/client/-/client-0.1.0-alpha.23.tgz#4093131c4d333b96bdaccf4c62ec9f8676f7b4ec"
@@ -1408,6 +1420,21 @@
     buffer "6.0.3"
     eventemitter3 "5.0.1"
     zod "4.0.5"
+
+"@dynamic-labs-sdk/client@1.55.0":
+  version "1.55.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-sdk/client/-/client-1.55.0.tgz#801f6dbf1ba4a23dc948dd6ca32fed36b3461348"
+  integrity sha512-GutKvIWG6QoYiRHD702jCJzFddmpMV29PCSOs5bDVw9d5G7oFtFwgujgWg+k+83VrPEQ982DpXWY9PFc9Dwx/Q==
+  dependencies:
+    "@dynamic-labs-sdk/assert-package-version" "1.55.0"
+    "@dynamic-labs-wallet/browser-wallet-client" "1.1.78"
+    "@dynamic-labs-wallet/forward-mpc-client" "2.0.2"
+    "@dynamic-labs/sdk-api-core" "0.187.0"
+    "@simplewebauthn/browser" "13.1.0"
+    ably "2.17.1"
+    buffer "6.0.3"
+    eventemitter3 "5.0.1"
+    zod "4.6.6"
 
 "@dynamic-labs-wallet/browser-wallet-client@0.0.187":
   version "0.0.187"
@@ -1428,6 +1455,15 @@
     "@dynamic-labs/logger" "^4.25.3"
     "@dynamic-labs/message-transport" "^4.25.3"
     uuid "11.1.0"
+
+"@dynamic-labs-wallet/browser-wallet-client@1.1.78":
+  version "1.1.78"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/browser-wallet-client/-/browser-wallet-client-1.1.78.tgz#e0f2f53f889f8014d63b26d900ca42931c72cfaf"
+  integrity sha512-n4H74o9ssypItNstH4fCyNR+v6wgXic8mih5mrVYIB+YcjZVjcEXMVQZPf53XPma2iMPmieKI+K4GGQCW//Jjw==
+  dependencies:
+    "@dynamic-labs-wallet/core" "1.1.78"
+    "@dynamic-labs/logger" "^5.9.4"
+    "@dynamic-labs/message-transport" "^5.9.1"
 
 "@dynamic-labs-wallet/browser@^0.0.167":
   version "0.0.167"
@@ -1473,6 +1509,16 @@
     axios "1.12.2"
     uuid "11.1.0"
 
+"@dynamic-labs-wallet/core@1.1.78":
+  version "1.1.78"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/core/-/core-1.1.78.tgz#833221df42af8922c8c8f65d772a3eb4b26c01dd"
+  integrity sha512-H2GK8Im/fz6bS8ASzK9k6jCbJ5XMZv7gAO5VmOImGf+STaWXGBtQRDfP9DGSiLYsJu3Bd2BeQUpB9eWISG1hIA==
+  dependencies:
+    "@dynamic-labs-wallet/primitives" "1.1.78"
+    "@dynamic-labs/sdk-api-core" "0.167.0"
+    axios "1.20.0"
+    uuid "11.1.1"
+
 "@dynamic-labs-wallet/forward-mpc-client@0.1.0-alpha.8":
   version "0.1.0-alpha.8"
   resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/forward-mpc-client/-/forward-mpc-client-0.1.0-alpha.8.tgz#7b87d240167bf28691d148e602f942e4b21b96ce"
@@ -1501,6 +1547,19 @@
     fp-ts "^2.16.11"
     ws "^8.18.3"
 
+"@dynamic-labs-wallet/forward-mpc-client@2.0.2":
+  version "2.0.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/forward-mpc-client/-/forward-mpc-client-2.0.2.tgz#5d6f120407e8957637856a37af6294ac6af6f084"
+  integrity sha512-DUdwqhYTEGoz3wMW4PmOl4tyw5IkTGB3n3KAgLMM6UkDWPsYzH5C4hkjbb6ZQdsHqF99kmoU5gsMcylJ41bYLA==
+  dependencies:
+    "@dynamic-labs-wallet/forward-mpc-shared" "0.7.2"
+    "@evervault/wasm-attestation-bindings" "^0.3.1"
+    "@noble/hashes" "^2.0.0"
+    eventemitter3 "^5.0.1"
+    fp-ts "^2.16.11"
+    isows "^1.0.7"
+    ws "^8.18.3"
+
 "@dynamic-labs-wallet/forward-mpc-shared@0.1.0":
   version "0.1.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/forward-mpc-shared/-/forward-mpc-shared-0.1.0.tgz#7d8e7a6d9cbd7455895b477242fa6cac9d169df4"
@@ -1527,6 +1586,22 @@
     fp-ts "^2.16.11"
     io-ts "^2.2.22"
 
+"@dynamic-labs-wallet/forward-mpc-shared@0.7.2":
+  version "0.7.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/forward-mpc-shared/-/forward-mpc-shared-0.7.2.tgz#98c5b4fca33dca031ddebaf28fabb50ce50c6ccf"
+  integrity sha512-C5ugG0QNL1FNoFNCo3A2Hz3h1boycoC6S5jh5GoQmVTz7/MNKAgsnYRyd/xC7a9UIiZtwr6vttXvTLxMnx/q4A==
+  dependencies:
+    "@noble/ciphers" "^0.4.1"
+    "@noble/hashes" "^2.0.0"
+    "@noble/post-quantum" "^0.5.1"
+    fp-ts "^2.16.11"
+    io-ts "^2.2.22"
+
+"@dynamic-labs-wallet/primitives@1.1.78":
+  version "1.1.78"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs-wallet/primitives/-/primitives-1.1.78.tgz#bddcbdb17f13e7ab34a3385c50b727d75f954b94"
+  integrity sha512-AGDsaxivv7ipEbZpxCYK2IUbO80oO+mO6DCqzYpu9wLKKaYa6Bvi+NRVvCA+cNf4hfWZrAzIOHwUxgfD4B4pUA==
+
 "@dynamic-labs/assert-package-version@4.104.0":
   version "4.104.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/assert-package-version/-/assert-package-version-4.104.0.tgz#835b7067516f0b47d2b25f0ec198a0fb9e0151b8"
@@ -1540,6 +1615,20 @@
   integrity sha512-SiDSdpYTtN+VNbtRWtu6vVaA+BlwZIP02xlQ67smaAFpgIYvCOTxReKaDH8xB3D2FiNulyWkFHlMnQgvEAguvw==
   dependencies:
     "@dynamic-labs/logger" "4.41.0"
+
+"@dynamic-labs/assert-package-version@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/assert-package-version/-/assert-package-version-5.23.2.tgz#112296aa66cce1358383b533f034e7e58b3701b2"
+  integrity sha512-5ySlFMcurY4ozt69yERjgZBZ5czGH5908SWNXfxRgsRndBEH2TGkmP5BhlGHuXK0NS9VebSjLPOmo0KvRkscIw==
+  dependencies:
+    "@dynamic-labs/logger" "5.23.2"
+
+"@dynamic-labs/assert-package-version@5.24.0":
+  version "5.24.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/assert-package-version/-/assert-package-version-5.24.0.tgz#88403d9851439108aaf92320e3b3b766d8d89eff"
+  integrity sha512-5STDoU0PJANNTDZ5DvYftZtl+889pYEtILHU0/9U4zDGWNJqksty8Lexv3MB8y9HWz+jzDDYwaQTTnmUWkM89w==
+  dependencies:
+    "@dynamic-labs/logger" "5.24.0"
 
 "@dynamic-labs/bitcoin@4.41.0":
   version "4.41.0"
@@ -1680,6 +1769,15 @@
     "@dynamic-labs/logger" "4.41.0"
     sharp "0.33.5"
 
+"@dynamic-labs/iconic@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/iconic/-/iconic-5.23.2.tgz#f7721c52c9eefc94bfd168c8887a2be24b992357"
+  integrity sha512-9FBtmMV/x2EMP0kyaMRYlgUwf1KnTqPiJN2g52YMMQM/a1MYSuT5TILt/glRQ6lR3Wu0m1rHupiWKb5TpRi8/A==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/logger" "5.23.2"
+    url "0.11.0"
+
 "@dynamic-labs/locale@4.41.0":
   version "4.41.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/locale/-/locale-4.41.0.tgz#033890f20765a46ed7ae6b515f4aa7975ca35452"
@@ -1703,6 +1801,22 @@
   dependencies:
     eventemitter3 "5.0.1"
 
+"@dynamic-labs/logger@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/logger/-/logger-5.23.2.tgz#bf83e49a36b24f93e54c6a2defe34ee68488aaaf"
+  integrity sha512-Tu8oz8ScHyBesogGPcXXthnc05qgSLfSFHSXk3nPnlAOsS/1t3pgKGyvgBYAVdcWE3PQ5TRwE08ZRLaP34lLZA==
+  dependencies:
+    "@dynamic-labs/redaction" "1.1.0"
+    eventemitter3 "5.0.1"
+
+"@dynamic-labs/logger@5.24.0", "@dynamic-labs/logger@^5.9.4":
+  version "5.24.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/logger/-/logger-5.24.0.tgz#1baa89272e5cbb5c43ae03b3252db3056a07e4f3"
+  integrity sha512-qTJOtFTxqNTzl5CbAhg9zb5Dqv9z9NwkfVLFjn4fgdBPCoQeMorYbE7immXCll6/Io7rgZREP7mWnHg76vGT+Q==
+  dependencies:
+    "@dynamic-labs/redaction" "1.1.0"
+    eventemitter3 "5.0.1"
+
 "@dynamic-labs/message-transport@^4.25.3":
   version "4.104.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/message-transport/-/message-transport-4.104.0.tgz#1259312f7d2a0d4b92d97dff7c0e5ac0f7f9fb6d"
@@ -1711,6 +1825,17 @@
     "@dynamic-labs/assert-package-version" "4.104.0"
     "@dynamic-labs/logger" "4.104.0"
     "@dynamic-labs/utils" "4.104.0"
+    "@vue/reactivity" "^3.4.21"
+    eventemitter3 "5.0.1"
+
+"@dynamic-labs/message-transport@^5.9.1":
+  version "5.24.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/message-transport/-/message-transport-5.24.0.tgz#b7c90b479238bf6cc60e22b38a64db362e4fb427"
+  integrity sha512-52+W8igAClDcZf+RAzgzZor1TwqISdsAkZ02h9XnBD31zsLjYqH8eTAiX9rpVz+0TXBzuRkTsm2pa09337J26g==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.24.0"
+    "@dynamic-labs/logger" "5.24.0"
+    "@dynamic-labs/utils" "5.24.0"
     "@vue/reactivity" "^3.4.21"
     eventemitter3 "5.0.1"
 
@@ -1728,6 +1853,11 @@
     "@dynamic-labs/wallet-connector-core" "4.41.0"
     tslib "2.4.1"
 
+"@dynamic-labs/redaction@1.1.0":
+  version "1.1.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/redaction/-/redaction-1.1.0.tgz#60929a73f1566e2f3ccc4ca750b201f0dc95ac5d"
+  integrity sha512-y3ixDtS4N+ZEgQC17k3d3oyxZ5BJ+sAGvQRklXCilwYkWOMwtMc6QEx/5uHz1PS/rxWYuZk+Egr1AC5NuzZLrg==
+
 "@dynamic-labs/rpc-providers@4.41.0":
   version "4.41.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/rpc-providers/-/rpc-providers-4.41.0.tgz#40a9806c862305ea7a5f3b19abccdfa2aed9a7dd"
@@ -1735,6 +1865,14 @@
   dependencies:
     "@dynamic-labs/assert-package-version" "4.41.0"
     "@dynamic-labs/types" "4.41.0"
+
+"@dynamic-labs/rpc-providers@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/rpc-providers/-/rpc-providers-5.23.2.tgz#e367a4f5a85119c5b70d27efc8ebc9a677f621f3"
+  integrity sha512-ha7CkJQmNAtCCaumBLPzYYkEB2saPrvZuwKBmlR5kyDZsMWW3b9yeXrwEeinBGtfqH3l5g2HgG7G95NUWQ+2Fg==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/types" "5.23.2"
 
 "@dynamic-labs/sdk-api-core@0.0.813", "@dynamic-labs/sdk-api-core@^0.0.813":
   version "0.0.813"
@@ -1745,6 +1883,21 @@
   version "0.142.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/sdk-api-core/-/sdk-api-core-0.142.0.tgz#8c7296e411784b6164458159583daa08c01c1a54"
   integrity sha512-4FJqUYgpB6xD29oue7BrWbBeedd4BExVEVQqFInCZ09+2IIekYqKTEOnc+09WkFguEwF3M6a4uif/5S5iviXxA==
+
+"@dynamic-labs/sdk-api-core@0.167.0":
+  version "0.167.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/sdk-api-core/-/sdk-api-core-0.167.0.tgz#bc72960df35889490d2e9f45c876e5c5744bc1a5"
+  integrity sha512-RVrCpA09FAOuli/iu0Hvppbxk0bRWeccZbp45PUiYXOuYaw718iQWRzHyAQf+6nGK3ppSeHUTgfr0mLexBOjzA==
+
+"@dynamic-labs/sdk-api-core@0.187.0":
+  version "0.187.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/sdk-api-core/-/sdk-api-core-0.187.0.tgz#395c8e19c24c2fe68e70f6bfa393f47c44319c4e"
+  integrity sha512-nMIY6tHOn4lAk7dCpmBcmrHk91TzNxst1Ek6wBQq6Z5/pq27/C8om7O4dtA584S8WAnaPsPu6LZDC6Blet2nOw==
+
+"@dynamic-labs/sdk-api-core@0.214.0":
+  version "0.214.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/sdk-api-core/-/sdk-api-core-0.214.0.tgz#977204681ee6ae940e3ee4de9e9ab6b964ce23ae"
+  integrity sha512-B4mzUPXYL8+f23jThsDQCmXaJLzU59q6NY9c1f5SfkaDd0dxFsdZRsI0Bgsv9pJT4b0zS155IdPaV7ujcWuGNA==
 
 "@dynamic-labs/sdk-api-core@^0.0.764":
   version "0.0.764"
@@ -1795,6 +1948,23 @@
     "@dynamic-labs/wallet-book" "4.41.0"
     "@dynamic-labs/wallet-connector-core" "4.41.0"
     "@solana/spl-token" "0.4.12"
+    "@solana/web3.js" "1.98.1"
+    eventemitter3 "5.0.1"
+
+"@dynamic-labs/solana-core@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/solana-core/-/solana-core-5.23.2.tgz#0a349ba4c1c6e38f04251a094e2d0360ea08f8c0"
+  integrity sha512-w+KgAiwehmsT3TY78x8Fjqb0laZInF33S7ECCl4Yb586dZTU9DK6lWdz84jRz6F2DNVZTSdnNURpQDtbwYiqrg==
+  dependencies:
+    "@dynamic-labs-wallet/core" "1.1.78"
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/rpc-providers" "5.23.2"
+    "@dynamic-labs/sdk-api-core" "0.187.0"
+    "@dynamic-labs/types" "5.23.2"
+    "@dynamic-labs/utils" "5.23.2"
+    "@dynamic-labs/wallet-book" "5.23.2"
+    "@dynamic-labs/wallet-connector-core" "5.23.2"
+    "@solana/spl-token" "0.4.14"
     "@solana/web3.js" "1.98.1"
     eventemitter3 "5.0.1"
 
@@ -1868,6 +2038,22 @@
     "@dynamic-labs/assert-package-version" "4.41.0"
     "@dynamic-labs/sdk-api-core" "0.0.813"
 
+"@dynamic-labs/types@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/types/-/types-5.23.2.tgz#b32316c0844973c4b31408a3e384258d80fde6b7"
+  integrity sha512-Z8dNwLNuHHBN2O6WJPAjSClgD7KSFGNwrMJ2eiX/VqSOMlwsx5DpEKF/xCPGzRSDR9L3bdQjI3G/EizmoyLfVw==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/sdk-api-core" "0.187.0"
+
+"@dynamic-labs/types@5.24.0":
+  version "5.24.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/types/-/types-5.24.0.tgz#48a7a11d9fa11857d8869b871fab416863776133"
+  integrity sha512-uUKbssxyTmkdoKfP8VnM4h9NbRQrkMIlBcAUGqhkDqjI5uhmVOA5yxYb5FLmPSmgX+3QruHBAu/ZAaocwiVgSA==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.24.0"
+    "@dynamic-labs/sdk-api-core" "0.214.0"
+
 "@dynamic-labs/utils@4.104.0":
   version "4.104.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/utils/-/utils-4.104.0.tgz#28adf8e0ffc907a29d0ec572605e448a23bee616"
@@ -1890,6 +2076,32 @@
     "@dynamic-labs/logger" "4.41.0"
     "@dynamic-labs/sdk-api-core" "0.0.813"
     "@dynamic-labs/types" "4.41.0"
+    buffer "6.0.3"
+    eventemitter3 "5.0.1"
+    tldts "6.0.16"
+
+"@dynamic-labs/utils@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/utils/-/utils-5.23.2.tgz#a6128613265dd207ba4c45748a60b61ef79cc098"
+  integrity sha512-A++yTwqzzETcNE5ACkXIFHH2PKfT0A/MX6Ux42QvZbZ+cgwsQhL1WdTRq5I8GC5EZexM/UddZxYmzrPmdluHaQ==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/logger" "5.23.2"
+    "@dynamic-labs/sdk-api-core" "0.187.0"
+    "@dynamic-labs/types" "5.23.2"
+    buffer "6.0.3"
+    eventemitter3 "5.0.1"
+    tldts "6.0.16"
+
+"@dynamic-labs/utils@5.24.0":
+  version "5.24.0"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/utils/-/utils-5.24.0.tgz#cd06dc363ad9e61c3b55e7f18659c89698a5da43"
+  integrity sha512-w4eFuXzafxM3lwKTuPTZ2UmsijA8p8Kcixoh4cdphHndN5B1xddcArTKofupXq0pXJRTAnoVeoAqr6qObfgREw==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.24.0"
+    "@dynamic-labs/logger" "5.24.0"
+    "@dynamic-labs/sdk-api-core" "0.214.0"
+    "@dynamic-labs/types" "5.24.0"
     buffer "6.0.3"
     eventemitter3 "5.0.1"
     tldts "6.0.16"
@@ -1954,6 +2166,19 @@
     util "0.12.5"
     zod "4.0.5"
 
+"@dynamic-labs/wallet-book@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/wallet-book/-/wallet-book-5.23.2.tgz#fd967664d4b8f03c6c8cee00750b8d238d628139"
+  integrity sha512-50GDChU22Z3krVbNy4w9SiOnJdTGlut5e4Qi251tnmI1UpEM9dWSRwg47KNEnWXcS9GSG6rYwqecBDjWeLvF/A==
+  dependencies:
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/iconic" "5.23.2"
+    "@dynamic-labs/logger" "5.23.2"
+    "@dynamic-labs/utils" "5.23.2"
+    eventemitter3 "5.0.1"
+    util "0.12.5"
+    zod "4.6.6"
+
 "@dynamic-labs/wallet-connect@4.41.0":
   version "4.41.0"
   resolved "https://registry.yarnpkg.com/@dynamic-labs/wallet-connect/-/wallet-connect-4.41.0.tgz#4b300228198c8418ed2d61907eee8fc6c5dd8db5"
@@ -1975,6 +2200,24 @@
     "@dynamic-labs/types" "4.41.0"
     "@dynamic-labs/utils" "4.41.0"
     "@dynamic-labs/wallet-book" "4.41.0"
+    eventemitter3 "5.0.1"
+
+"@dynamic-labs/wallet-connector-core@5.23.2":
+  version "5.23.2"
+  resolved "https://registry.yarnpkg.com/@dynamic-labs/wallet-connector-core/-/wallet-connector-core-5.23.2.tgz#1a69a0fa1524b677cbdfce850d689d2165309c79"
+  integrity sha512-fm0UPEmf1i9g3dmi1tggc00yGdzs/ZEzqeBFxH2Td/NUpRzTPwxc1DKOpFLHRme/yyfJU+2cHWNwi2E+X1rDYw==
+  dependencies:
+    "@dynamic-labs-sdk/client" "1.55.0"
+    "@dynamic-labs-wallet/browser-wallet-client" "1.1.78"
+    "@dynamic-labs-wallet/core" "1.1.78"
+    "@dynamic-labs-wallet/forward-mpc-client" "2.0.2"
+    "@dynamic-labs/assert-package-version" "5.23.2"
+    "@dynamic-labs/logger" "5.23.2"
+    "@dynamic-labs/rpc-providers" "5.23.2"
+    "@dynamic-labs/sdk-api-core" "0.187.0"
+    "@dynamic-labs/types" "5.23.2"
+    "@dynamic-labs/utils" "5.23.2"
+    "@dynamic-labs/wallet-book" "5.23.2"
     eventemitter3 "5.0.1"
 
 "@dynamic-labs/webauthn@4.41.0":
@@ -6263,10 +6506,10 @@
     "@solana/spl-token-metadata" "^0.1.6"
     buffer "^6.0.3"
 
-"@solana/spl-token@^0.4.9":
-  version "0.4.9"
-  resolved "https://registry.npmjs.org/@solana/spl-token/-/spl-token-0.4.9.tgz"
-  integrity sha512-g3wbj4F4gq82YQlwqhPB0gHFXfgsC6UmyGMxtSLf/BozT/oKd59465DbnlUK8L8EcimKMavxsVAMoLcEdeCicg==
+"@solana/spl-token@0.4.14", "@solana/spl-token@^0.4.9":
+  version "0.4.14"
+  resolved "https://registry.yarnpkg.com/@solana/spl-token/-/spl-token-0.4.14.tgz#b86bc8a17f50e9680137b585eca5f5eb9d55c025"
+  integrity sha512-u09zr96UBpX4U685MnvQsNzlvw9TiY005hk1vJmJr7gMJldoPG1eYU5/wNEyOA5lkMLiR/gOi9SFD4MefOYEsA==
   dependencies:
     "@solana/buffer-layout" "^4.0.0"
     "@solana/buffer-layout-utils" "^0.2.0"
@@ -7380,6 +7623,18 @@ abitype@^1.0.9, abitype@^1.2.3:
   resolved "https://registry.yarnpkg.com/abitype/-/abitype-1.3.0.tgz#39de89010dd7390ece44d5242a3aa80901cc193d"
   integrity sha512-fk6Te+bojIFrMvMZrnOO+SxCB+RUksTGOzq/60ZRvs1L+BVzvi2bqt9L3W/17ZLdZsyM1FuYf65P5nlmoiH1Bg==
 
+ably@2.17.1:
+  version "2.17.1"
+  resolved "https://registry.yarnpkg.com/ably/-/ably-2.17.1.tgz#7fe6877ba141ee70d8856523ec3a21d6716c1916"
+  integrity sha512-70yfXHoM7JtJD/8FCtPD1gkWW0f+AJqbJp0PsqDAqiyxFB8cPFY+FuKHgNTYb8eRHKXq8hT1xiDphUcY0+GHnA==
+  dependencies:
+    "@ably/msgpack-js" "^0.4.0"
+    dequal "^2.0.3"
+    fastestsmallesttextencoderdecoder "^1.0.22"
+    got "^11.8.5"
+    ulid "^2.3.0"
+    ws "^8.17.1"
+
 abort-controller@^3.0.0:
   version "3.0.0"
   resolved "https://registry.npmjs.org/abort-controller/-/abort-controller-3.0.0.tgz"
@@ -7750,6 +8005,16 @@ axios@1.12.2:
     form-data "^4.0.4"
     proxy-from-env "^1.1.0"
 
+axios@1.20.0:
+  version "1.20.0"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.20.0.tgz#515513445aa60e71d04b6521ca6210829ccb4786"
+  integrity sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==
+  dependencies:
+    follow-redirects "^1.16.0"
+    form-data "^4.0.6"
+    https-proxy-agent "^5.0.1"
+    proxy-from-env "^2.1.0"
+
 axios@1.9.0:
   version "1.9.0"
   resolved "https://registry.yarnpkg.com/axios/-/axios-1.9.0.tgz#25534e3b72b54540077d33046f77e3b8d7081901"
@@ -7818,6 +8083,11 @@ base58-js@^3.0.2:
   version "3.0.3"
   resolved "https://registry.yarnpkg.com/base58-js/-/base58-js-3.0.3.tgz#a753af5e0c484f1c73906e3883baa34805bf0e10"
   integrity sha512-3hf42BysHnUqmZO7mK6e5X/hs1AvyEJIhdVLbG/Mxn/fhFnhGxOO37mWbMHg1RT4TxqcPKXgqj9/bp1YG0GBXA==
+
+base64-js@1.0.2:
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/base64-js/-/base64-js-1.0.2.tgz#474211c95e6cf2a547db461e4f6778b51d08fa65"
+  integrity sha512-ZXBDPMt/v/8fsIqn+Z5VwrhdR6jVka0bYobHdGia0Nxi7BJ9i/Uvml3AocHIBtIIBhZjBw5MR0aR4ROs/8+SNg==
 
 base64-js@^1.3.0, base64-js@^1.3.1, base64-js@^1.5.1:
   version "1.5.1"
@@ -7953,6 +8223,14 @@ boolbase@^1.0.0:
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/boolbase/-/boolbase-1.0.0.tgz#68dff5fbe60c51eb37725ea9e3ed310dcc1e776e"
   integrity sha512-JZOSA7Mo9sNGB8+UjSgzdLtokWAky1zbztM3WRLCbZ70/3cTANmQmOdR7y2g+J0e2WXywy1yS468tY+IruqEww==
+
+bops@^1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/bops/-/bops-1.0.1.tgz#502aaf00ee119db1dbae088e3df4bea2e241dbcc"
+  integrity sha512-qCMBuZKP36tELrrgXpAfM+gHzqa0nLsWZ+L37ncsb8txYlnAoxOPpVp+g7fK0sGkMXfA0wl8uQkESqw3v4HNag==
+  dependencies:
+    base64-js "1.0.2"
+    to-utf8 "0.0.1"
 
 borsh@^0.7.0:
   version "0.7.0"
@@ -8905,6 +9183,11 @@ depd@2.0.0:
   version "2.0.0"
   resolved "https://registry.npmjs.org/depd/-/depd-2.0.0.tgz"
   integrity sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw==
+
+dequal@^2.0.3:
+  version "2.0.3"
+  resolved "https://registry.yarnpkg.com/dequal/-/dequal-2.0.3.tgz#2644214f1997d39ed0ee0ece72335490a7ac67be"
+  integrity sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==
 
 derive-valtio@0.1.0:
   version "0.1.0"
@@ -10007,6 +10290,11 @@ fast-xml-parser@4.4.1:
   integrity sha512-xkjOecfnKGkSsOwtZ5Pz7Us/T6mrbPQrq0nh+aCO5V9nk5NLWmasAHumTKjiPJPWANe+kAZ84Jc8ooJkzZ88Sw==
   dependencies:
     strnum "^1.0.5"
+
+fastestsmallesttextencoderdecoder@^1.0.22:
+  version "1.0.22"
+  resolved "https://registry.yarnpkg.com/fastestsmallesttextencoderdecoder/-/fastestsmallesttextencoderdecoder-1.0.22.tgz#59b47e7b965f45258629cc6c127bf783281c5e93"
+  integrity sha512-Pb8d48e+oIuY4MaM64Cd7OW1gt4nxCHs7/ddPPZ/Ic3sg8yVGM7O9wDvZ7us6ScaUupzM+pfBolwtYhN1IxBIw==
 
 fastq@^1.6.0:
   version "1.17.1"
@@ -11280,6 +11568,11 @@ isows@1.0.7:
   version "1.0.7"
   resolved "https://registry.yarnpkg.com/isows/-/isows-1.0.7.tgz#1c06400b7eed216fbba3bcbd68f12490fc342915"
   integrity sha512-I1fSfDCZL5P0v33sVqeTDSpcstAg/N+wF5HS033mogOVIp4B+oHC7oOCsA3axAbBSGTJ8QubbNmnIRN/h8U7hg==
+
+isows@^1.0.7:
+  version "1.0.8"
+  resolved "https://registry.yarnpkg.com/isows/-/isows-1.0.8.tgz#acbb835de742d8bc894787e00a81db0f193f3485"
+  integrity sha512-as4gJW0jnuVyp0jZWq+w9n7LawMPRMb2Hd7m5lSuzDgJYYUFBRBrcR6L3q5bl/B2aSXFEZJq+hdylE8J9aji5Q==
 
 isstream@~0.1.2:
   version "0.1.2"
@@ -13175,6 +13468,11 @@ pump@^3.0.0:
     end-of-stream "^1.1.0"
     once "^1.3.1"
 
+punycode@1.3.2:
+  version "1.3.2"
+  resolved "https://registry.yarnpkg.com/punycode/-/punycode-1.3.2.tgz#9653a036fb7c1ee42342f2325cceefea3926c48d"
+  integrity sha512-RofWgt/7fL5wP1Y7fxE7/EmTLzQVnB0ycyibJ0OOHIlJqTNzglYFxVwETOcIoJqJmpDXJ9xImDv+Fq34F/d4Dw==
+
 punycode@2.1.0:
   version "2.1.0"
   resolved "https://registry.npmjs.org/punycode/-/punycode-2.1.0.tgz"
@@ -13240,6 +13538,11 @@ query-string@^5.0.1:
     decode-uri-component "^0.2.0"
     object-assign "^4.1.0"
     strict-uri-encode "^1.0.0"
+
+querystring@0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/querystring/-/querystring-0.2.0.tgz#b209849203bb25df820da756e747005878521620"
+  integrity sha512-X/xY82scca2tau62i9mDyU9K+I+djTMUsvwf7xnUX5GLvVzgJybOJf4Y6o9Zx3oJK/LSXg5tTZBjwzqVPaPO2g==
 
 queue-microtask@^1.2.2:
   version "1.2.3"
@@ -14573,6 +14876,11 @@ to-regex-range@^5.0.1:
   dependencies:
     is-number "^7.0.0"
 
+to-utf8@0.0.1:
+  version "0.0.1"
+  resolved "https://registry.yarnpkg.com/to-utf8/-/to-utf8-0.0.1.tgz#d17aea72ff2fba39b9e43601be7b3ff72e089852"
+  integrity sha512-zks18/TWT1iHO3v0vFp5qLKOG27m67ycq/Y7a7cTiRuUNlc4gf3HGnkRgMv0NyhnfTamtkYBJl+YeD1/j07gBQ==
+
 toidentifier@1.0.1:
   version "1.0.1"
   resolved "https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz"
@@ -14773,6 +15081,11 @@ uint8arrays@3.1.1, uint8arrays@^3.0.0:
   dependencies:
     multiformats "^9.4.2"
 
+ulid@^2.3.0:
+  version "2.4.0"
+  resolved "https://registry.yarnpkg.com/ulid/-/ulid-2.4.0.tgz#9d9ee22e63f4390ee1bcd9ad09fca39d8ae0afed"
+  integrity sha512-fIRiVTJNcSRmXKPZtGzFQv9WRrZ3M9eoptl/teFJvjOzmpU+/K/JH6HZ8deBfb5vMEpicJcLn7JmvdknlMq7Zg==
+
 ultron@~1.1.0:
   version "1.1.1"
   resolved "https://registry.npmjs.org/ultron/-/ultron-1.1.1.tgz"
@@ -14894,6 +15207,14 @@ url-set-query@^1.0.0:
   resolved "https://registry.npmjs.org/url-set-query/-/url-set-query-1.0.0.tgz"
   integrity sha512-3AChu4NiXquPfeckE5R5cGdiHCMWJx1dwCWOmWIL4KHAziJNOFIYJlpGFeKDvwLPHovZRCxK3cYlwzqI9Vp+Gg==
 
+url@0.11.0:
+  version "0.11.0"
+  resolved "https://registry.yarnpkg.com/url/-/url-0.11.0.tgz#3838e97cfc60521eb73c525a8e55bfdd9e2e28f1"
+  integrity sha512-kbailJa29QrtXnxgq+DdCEGlbTeYM2eJUxsz6vjZavrCYPMIFHMKQmSKYAIuUK2i7hgPm28a8piX5NTUtM/LKQ==
+  dependencies:
+    punycode "1.3.2"
+    querystring "0.2.0"
+
 use-callback-ref@^1.3.0:
   version "1.3.2"
   resolved "https://registry.npmjs.org/use-callback-ref/-/use-callback-ref-1.3.2.tgz"
@@ -14978,6 +15299,11 @@ uuid@11.1.0:
   version "11.1.0"
   resolved "https://registry.yarnpkg.com/uuid/-/uuid-11.1.0.tgz#9549028be1753bb934fc96e2bca09bb4105ae912"
   integrity sha512-0/A9rDy9P7cJ+8w1c9WD9V//9Wj15Ce2MPz8Ri6032usz+NfePxx5AcN3bN+r6ZL6jEo066/yNYB3tn4pQEx+A==
+
+uuid@11.1.1:
+  version "11.1.1"
+  resolved "https://registry.yarnpkg.com/uuid/-/uuid-11.1.1.tgz#f6d81d2e1c65d00762e5e29b16c5d2d995e208ad"
+  integrity sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==
 
 uuid@^3.3.2:
   version "3.4.0"
@@ -15560,6 +15886,11 @@ ws@^7.5.1, ws@^7.5.10:
   resolved "https://registry.npmjs.org/ws/-/ws-7.5.10.tgz"
   integrity sha512-+dbF1tHwZpXcbOJdVOkzLDxZP1ailvSxM6ZweXTegylPny803bFhA+vqBYw4s31NSAk4S2Qz+AKXK9a4wkdjcQ==
 
+ws@^8.17.1:
+  version "8.23.2"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.2.tgz#89f3d8190079bc1ee97e093d4c8954feb5df523b"
+  integrity sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==
+
 ws@^8.18.3, ws@^8.19.0:
   version "8.22.1"
   resolved "https://registry.yarnpkg.com/ws/-/ws-8.22.1.tgz#60d427870e8272ddb10c7fc5cdf00a70eaec369e"
@@ -15710,6 +16041,11 @@ zod@4.0.5:
   version "4.0.5"
   resolved "https://registry.yarnpkg.com/zod/-/zod-4.0.5.tgz#b47825f318e7884d94bcd6f5385a1de805ccfb1c"
   integrity sha512-/5UuuRPStvHXu7RS+gmvRf4NXrNxpSllGwDnCBcJZtQsKrviYXm54yDGV2KYNLT5kq0lHGcl7lqWJLgSaG+tgA==
+
+zod@4.6.6:
+  version "4.6.6"
+  resolved "https://registry.yarnpkg.com/zod/-/zod-4.6.6.tgz#0bb0cf57b87011a71ec28ed2e1b51f6455563f9a"
+  integrity sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==
 
 zod@^3.25.76:
   version "3.25.76"

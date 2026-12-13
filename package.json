@@ -26,7 +26,7 @@
     "@dynamic-labs/ethereum-core": "4.41.0",
     "@dynamic-labs/sdk-react-core": "4.41.0",
     "@dynamic-labs/solana": "4.41.0",
-    "@dynamic-labs/solana-core": "4.41.0",
+    "@dynamic-labs/solana-core": "5.23.2",
     "@dynamic-labs/utils": "4.41.0",
     "@dynamic-labs/wallet-book": "4.41.0",
     "@dynamic-labs/wallet-connector-core": "4.41.0",
