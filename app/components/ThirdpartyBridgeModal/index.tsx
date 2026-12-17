@@ -52,7 +52,7 @@ export const ThirdpartyBridgesModal = () => {
   return (
     <div
       className={`
-        fixed top-0 left-0 w-screen h-screen z-[999]
+        fixed top-0 left-0 w-screen h-[100dvh] z-[999] py-[16px]
         flex justify-center items-center
         transition-[backdrop-filter,opacity] duration-[400ms] ease-in-out
         ${
@@ -63,10 +63,12 @@ export const ThirdpartyBridgesModal = () => {
       `}
       onClick={handleBackdropClick}
     >
-      {/* Modal content */}
+      {/* Modal content. On short screens it is capped at the screen height and
+          only the bridge list scrolls, so the title and close button stay visible. */}
       <div
         className={`
-          relative bg-black rounded-[30px] border-[1px] border-[#FFFFFF1A]
+          relative flex flex-col shrink-0 max-h-full overflow-hidden
+          bg-black rounded-[30px] border-[1px] border-[#FFFFFF1A]
           transition-[transform,opacity] duration-[400ms] ease-in-out
           ${isSidebar ? "sm:ml-[212px]" : "sm:ml-[70px]"}
           ${
@@ -78,7 +80,7 @@ export const ThirdpartyBridgesModal = () => {
         onClick={(e) => e.stopPropagation()}
         ref={modalRef}
       >
-        <div className="flex items-center flex-row justify-between h-[64px] p-[20px]">
+        <div className="flex shrink-0 items-center flex-row justify-between h-[64px] p-[20px]">
           <span></span>
           <span className="text-[18px] font-medium tracking-[-0.18px] leading-6">
             Third-Party Bridges
@@ -91,7 +93,7 @@ export const ThirdpartyBridgesModal = () => {
           </button>
         </div>
 
-        <div className="flex flex-col border-t-[1px] border-t-[#FFFFFF1A] p-[20px] gap-[8px]">
+        <div className="flex min-h-0 flex-col [&>*]:shrink-0 overflow-y-auto overscroll-contain border-t-[1px] border-t-[#FFFFFF1A] p-[20px] gap-[8px]">
           {thirdpartyBridges.map((bridge, index) => (
             <ThirdpartyBridgeItem thirdpartyBridge={bridge} key={index} />
           ))}
