@@ -49,11 +49,14 @@ export const ShutdownBanner: React.FC = () => {
     <div
       ref={bannerRef}
       role="alert"
-      className="relative z-10 w-full flex items-start justify-center gap-[10px] px-[16px] py-[10px] bg-[#3A2A1C] border-b border-[#F5A55B33] text-white text-[13px] leading-[18px] font-medium"
+      className="relative z-10 w-full flex justify-center px-[16px] py-[10px] bg-[#3A2A1C] border-b border-[#F5A55B33] text-white text-[13px] leading-[18px] font-medium"
     >
-      <AlertCircleIcon className="w-[18px] h-[18px] shrink-0" />
-      <div className="flex flex-col text-left">
-        <p className="font-semibold">Eclipse Mainnet is winding down</p>
+      <div className="flex flex-col items-center text-center">
+        {/* The icon sits on the title line so all three lines share one center */}
+        <p className="flex items-center gap-[8px] font-semibold">
+          <AlertCircleIcon className="w-[18px] h-[18px] shrink-0" />
+          Eclipse Mainnet is winding down
+        </p>
         {/* Desktop line 2 */}
         <p className="hidden md:block">
           {isEth ? "Start ETH withdrawals" : "Start withdrawing your assets"} before{" "}
