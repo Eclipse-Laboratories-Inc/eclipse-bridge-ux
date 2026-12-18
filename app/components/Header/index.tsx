@@ -3,12 +3,15 @@
 import React from "react";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { MobileNav } from "../Sidebar/MobileNav";
+import { ShutdownBanner } from "../ShutdownBanner";
 
 export const Header: React.FC<{ isExtended: boolean }> = ({ isExtended }) => {
   return (
-    // relative z-10: on short screens a tall page (the Mint card) is centred
-    // in a column that overflows up over the header and would swallow clicks
-    // on the wallet button. The phone menu also drops down from here.
+    <>
+    <ShutdownBanner />
+    {/* relative z-10: on short screens a tall page (the Mint card) is centred
+        in a column that overflows up over the header and would swallow clicks
+        on the wallet button. The phone menu also drops down from here. */}
     <header className="header relative z-10 w-full bg-black text-green-500 flex items-center justify-between border-b border-white border-opacity-10">
       {/* Phones: no sidebar, so a menu button and the small logo. */}
       <div className="flex items-center sm:hidden">
@@ -47,5 +50,6 @@ export const Header: React.FC<{ isExtended: boolean }> = ({ isExtended }) => {
       </div>
       <ProfileAvatar />
     </header>
+    </>
   );
 };
