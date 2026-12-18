@@ -5,11 +5,9 @@ import { usePathname } from "next/navigation";
 
 const NOTICE_URL = "https://docs.eclipse.xyz/";
 
-// Both deadlines are 12:00 UTC; the copy appends "(UTC)".
-const WITHDRAW_DEADLINE = "Feb 15, 2027, 12:00";
-const CLAIM_DEADLINE = "Feb 28, 2027, 12:00";
-const WITHDRAW_DEADLINE_SHORT = "Feb 15, 12:00";
-const CLAIM_DEADLINE_SHORT = "Feb 28, 12:00";
+// Both deadlines are 2027 at 12:00 UTC; the linked docs give the exact times.
+const WITHDRAW_DEADLINE = "Feb 15";
+const CLAIM_DEADLINE = "Feb 28";
 
 // Pages whose flows move ETH; every other page refers to "assets".
 const ETH_PATHS = new Set(["/", "/bridge", "/gas-station"]);
@@ -29,7 +27,7 @@ export const ShutdownBanner: React.FC = () => {
   const isEth = ETH_PATHS.has(pathname ?? "/");
   const bannerRef = useRef<HTMLDivElement>(null);
 
-  // Publish the banner's height (it wraps to more lines on narrow screens) so
+  // Publish the banner's height (it can still wrap on very narrow screens) so
   // toasts, which globals.css positions from the top of the screen, start
   // below it instead of covering it and the header buttons.
   useEffect(() => {
@@ -47,46 +45,35 @@ export const ShutdownBanner: React.FC = () => {
     };
   }, []);
 
-  const linkClassName =
-    "text-[#F5A55B] underline underline-offset-2 font-semibold hover:text-[#FFC48A]";
-
   return (
     <div
       ref={bannerRef}
       role="alert"
-      className="relative z-10 w-full flex items-center justify-center gap-[10px] px-[16px] py-[10px] bg-[#3A2A1C] border-b border-[#F5A55B33] text-white text-[13px] leading-[18px] font-semibold"
+      className="relative z-10 w-full flex items-start justify-center gap-[10px] px-[16px] py-[10px] bg-[#3A2A1C] border-b border-[#F5A55B33] text-white text-[13px] leading-[18px] font-medium"
     >
-      <AlertCircleIcon className="w-[20px] h-[20px] shrink-0" />
-      <p className="text-left">
-        {/* Desktop copy */}
-        <span className="hidden md:inline">
-          Eclipse mainnet is winding down.{" "}
-          {isEth ? "Start ETH withdrawals" : "Start withdrawing your assets"} by{" "}
-          {WITHDRAW_DEADLINE} (UTC) and claim through this website by {CLAIM_DEADLINE} (UTC).
-          See{" "}
+      <AlertCircleIcon className="w-[18px] h-[18px] shrink-0" />
+      <div className="flex flex-col text-left">
+        <p className="font-semibold">Eclipse Mainnet is winding down</p>
+        {/* Desktop line 2 */}
+        <p className="hidden md:block">
+          {isEth ? "Start ETH withdrawals" : "Start withdrawing your assets"} before{" "}
+          {WITHDRAW_DEADLINE}. Claim thru this website before {CLAIM_DEADLINE}.
+        </p>
+        {/* Phone line 2: shorter so it stays on one line */}
+        <p className="md:hidden">
+          Withdraw {isEth ? "ETH" : "assets"} by {WITHDRAW_DEADLINE} · Claim by {CLAIM_DEADLINE}
+        </p>
+        <p>
           <a
             href={NOTICE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={linkClassName}
+            className="text-[#F5A55B] underline underline-offset-2 font-semibold hover:text-[#FFC48A]"
           >
-            withdrawal instructions and deadlines here →
+            Withdrawal instructions and deadlines here
           </a>
-        </span>
-        {/* Mobile copy */}
-        <span className="md:hidden">
-          Eclipse mainnet is winding down. Withdraw {isEth ? "ETH" : "assets"} by{" "}
-          {WITHDRAW_DEADLINE_SHORT} · Claim by {CLAIM_DEADLINE_SHORT} (UTC).{" "}
-          <a
-            href={NOTICE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${linkClassName} whitespace-nowrap`}
-          >
-            Details →
-          </a>
-        </span>
-      </p>
+        </p>
+      </div>
     </div>
   );
 };
