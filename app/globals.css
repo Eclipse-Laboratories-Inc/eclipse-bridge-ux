@@ -394,10 +394,15 @@ button[aria-label="Connect wallet"]  {
 
 /* On phones react-toastify pins its container to the top edge, over the
    header: a toast that stays up (the wallet network warning) would cover the
-   page menu and wallet buttons. Start toasts below the header instead. */
+   page menu and wallet buttons. Start toasts below the header instead.
+   --shutdown-banner-height is set by ShutdownBanner while it is shown; toasts
+   start below it on every screen size so they never hide the deadlines. */
+.Toastify .Toastify__toast-container--top-center {
+  top: calc(1em + var(--shutdown-banner-height, 0px));
+}
 @media (max-width: 639px) {
   .Toastify .Toastify__toast-container--top-center {
-    top: 63px;
+    top: calc(63px + var(--shutdown-banner-height, 0px));
   }
 }
 
