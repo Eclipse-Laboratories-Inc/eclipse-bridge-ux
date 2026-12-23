@@ -570,6 +570,46 @@ input::placeholder {
   pointer-events: auto; 
 }
 
+/* Instant tab: Deposit / Withdraw toggle above the Relay widget */
+.direction-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.direction-tabs button {
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.1s var(--ease-out-quad), color 0.1s var(--ease-out-quad);
+}
+
+.direction-tabs button.active {
+  color: #a3ffa5;
+  background-color: rgba(161, 254, 160, 0.08);
+}
+
+.direction-tabs button.inactive {
+  color: #888888;
+}
+
+.direction-tabs button.inactive:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.direction-route {
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 @media (max-width: 500px) {
   .deposit-card {
     padding: 14px;
