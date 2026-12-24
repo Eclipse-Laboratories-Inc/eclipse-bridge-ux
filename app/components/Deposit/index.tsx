@@ -34,6 +34,8 @@ const Deposit: React.FC<DepositProps> = ({ amountEther, setAmountEther }) => {
   const urlParams = useSearchParams();
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<Tabs>(Tabs.Deposit);
+  // Amount handed over by a withdrawal too small for the Bridge tab.
+  const [instantWithdrawAmount, setInstantWithdrawAmount] = useState<string>();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { pendingTransactions } = useTransaction();
   const { isThirdpartyBridgeModalOpen, setIsThirdpartyBridgeModalOpen } =
@@ -84,7 +86,10 @@ const Deposit: React.FC<DepositProps> = ({ amountEther, setAmountEther }) => {
                 "header-tab w-full",
                 activeTab === Tabs.Deposit ? "active" : "inactive",
               )}
-              onClick={() => setActiveTab(Tabs.Deposit)}
+              onClick={() => {
+                setInstantWithdrawAmount(undefined);
+                setActiveTab(Tabs.Deposit);
+              }}
             >
               Bridge
             </div>
@@ -107,6 +112,7 @@ const Deposit: React.FC<DepositProps> = ({ amountEther, setAmountEther }) => {
                   activeTab === Tabs.Activity ? "active" : "inactive",
                 )}
                 onClick={() => {
+                  setInstantWithdrawAmount(undefined);
                   setActiveTab(Tabs.Activity);
                 }}
               >
@@ -123,9 +129,15 @@ const Deposit: React.FC<DepositProps> = ({ amountEther, setAmountEther }) => {
               modalStuff={[isModalOpen, setIsModalOpen]}
               amountEther={amountEther}
               setAmountEther={setAmountEther}
+              onInstantWithdraw={(amount) => {
+                setInstantWithdrawAmount(amount);
+                setActiveTab(Tabs.Relay);
+              }}
             />
           )}
-          {activeTab === Tabs.Relay && <RelaySwapWidget />}
+          {activeTab === Tabs.Relay && (
+            <RelaySwapWidget withdrawAmount={instantWithdrawAmount} />
+          )}
           {activeTab === Tabs.Activity && (
             <ActivityContent setActiveTab={setActiveTab} />
           )}
@@ -134,7 +146,10 @@ const Deposit: React.FC<DepositProps> = ({ amountEther, setAmountEther }) => {
       <ClaimableWithdrawalReminder
         isActivityTab={activeTab === Tabs.Activity}
         isDialogOpen={isModalOpen || isThirdpartyBridgeModalOpen}
-        onView={() => setActiveTab(Tabs.Activity)}
+        onView={() => {
+          setInstantWithdrawAmount(undefined);
+          setActiveTab(Tabs.Activity);
+        }}
       />
       <div
         onClick={() => setIsThirdpartyBridgeModalOpen(true)}

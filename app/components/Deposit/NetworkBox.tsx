@@ -20,6 +20,8 @@ export interface NetworkBoxProps {
   showConnect: boolean;
   wallet: any;
   balanceEther: number;
+  /** The most that can be sent; when absent it is worked out from balanceEther. */
+  maxAmountEther?: number;
   amountEther: string | number | undefined;
   setAmountEther: React.Dispatch<
     React.SetStateAction<string | number | undefined>
@@ -60,6 +62,7 @@ export const NetworkBox: React.FC<NetworkBoxProps> = ({
   showConnect,
   wallet,
   balanceEther,
+  maxAmountEther,
   amountEther,
   setAmountEther,
   gasPriceWei,
@@ -76,7 +79,7 @@ export const NetworkBox: React.FC<NetworkBoxProps> = ({
 
   function determineInputClass(): string {
     if (ignoreDisabledState) return "";
-    if (parseFloat(amountEther as string) > balanceEther) {
+    if (parseFloat(amountEther as string) > (maxAmountEther ?? balanceEther)) {
       return "alarm";
     }
     return "";
@@ -280,10 +283,15 @@ export const NetworkBox: React.FC<NetworkBoxProps> = ({
                 </button>
                 <button
                   className="percentage-button disabled:text-neutral-800 disabled:hover:text-neutral-800 disabled:hover:cursor-not-allowed"
-                  disabled={balanceEther <= maxTxFeeEther}
+                  disabled={
+                    maxAmountEther !== undefined
+                      ? maxAmountEther <= 0
+                      : balanceEther <= maxTxFeeEther
+                  }
                   onClick={() => {
                     setAmountEther(
-                      roundUpToFiveDecimals(balanceEther - maxTxFeeEther),
+                      maxAmountEther ??
+                        roundUpToFiveDecimals(balanceEther - maxTxFeeEther),
                     );
                     setTimeout(adjustInputWidth, 0);
                   }}

@@ -41,11 +41,14 @@ import { useThirdpartyBridgeModalContext } from "../ThirdpartyBridgeModal/Thirdp
 import {
   CONTRACT_ABI,
   DEPOSIT_TX_GAS_LIMIT,
+  MAINNET_PROGRAM_MIN_WITHDRAWAL,
   MIN_DEPOSIT_AMOUNT,
+  MIN_INSTANT_WITHDRAWAL,
   MIN_WITHDRAWAL_AMOUNT,
   WITHDRAW_TX_FEE,
 } from "../constants";
 import { isBelowRelayerFee } from "@/lib/withdrawFees";
+import { maxWithdrawalEth } from "@/lib/withdrawMax";
 import { useWallets } from "@/app/hooks/useWallets";
 import { Options } from "@/lib/networkUtils";
 import { EthereumDataContext } from "@/app/context";
@@ -57,6 +60,8 @@ export interface DepositContentProps {
   setAmountEther: React.Dispatch<
     React.SetStateAction<number | undefined | string>
   >;
+  /** Opens the Instant tab, set to withdraw this much ETH from Eclipse. */
+  onInstantWithdraw: (amount: string) => void;
 }
 
 enum Action {
@@ -68,6 +73,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
   modalStuff,
   amountEther,
   setAmountEther,
+  onInstantWithdraw,
 }) => {
   const [walletClient, setWalletClient] = useState<WalletClient<
     Transport,
@@ -82,6 +88,8 @@ export const DepositContent: React.FC<DepositContentProps> = ({
   ];
   const { selectedOption, contractAddress, eclipseRpc, canDeposit } = useNetwork();
   const [balanceEther, setAmountBalanceEther] = useState<number>(-1);
+  // Exact, unlike balanceEther, which is cut to 4 decimals for display.
+  const [eclipseLamports, setEclipseLamports] = useState<number | null>(null);
   const [isEvmDisconnected, setIsEvmDisconnected] = useState(false);
   const [isSolDisconnected, setIsSolDisconnected] = useState(false);
   const [currentTx, setCurrentTx] = useState<any>(null);
@@ -103,11 +111,29 @@ export const DepositContent: React.FC<DepositContentProps> = ({
 
   const [action, setAction] = useState<Action>(Action.Deposit);
   const MIN_ACTION_AMOUNT =
-    action === Action.Deposit ? MIN_DEPOSIT_AMOUNT : MIN_WITHDRAWAL_AMOUNT;
+    action === Action.Deposit
+      ? MIN_DEPOSIT_AMOUNT
+      : isMainnet
+        ? MIN_INSTANT_WITHDRAWAL
+        : MIN_WITHDRAWAL_AMOUNT;
   const isDepositDisabled = action === Action.Deposit && canDeposit !== true;
+  const maxWithdrawal =
+    eclipseLamports === null
+      ? undefined
+      : maxWithdrawalEth(eclipseLamports, isMainnet);
+  const isOverBalance =
+    parseFloat(amountEther as string) >
+    (action === Action.Withdraw ? maxWithdrawal ?? balanceEther : balanceEther);
+  // Too small for the mainnet program, but Instant takes it.
+  const isInstantOnly =
+    action === Action.Withdraw &&
+    isMainnet &&
+    parseFloat(amountEther as string) >= MIN_INSTANT_WITHDRAWAL &&
+    parseFloat(amountEther as string) < MAINNET_PROGRAM_MIN_WITHDRAWAL;
   // The relayer errors a withdrawal whose amount does not cover its fee.
   const isBelowWithdrawFee =
     action === Action.Withdraw &&
+    !isInstantOnly &&
     !!gasPrice &&
     !!amountEther &&
     isBelowRelayerFee(parseFloat(amountEther as string), gasPrice);
@@ -115,6 +141,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
   function switchAction() {
     setAmountEther("");
     setAmountBalanceEther(-1);
+    setEclipseLamports(null);
     setAction(action === Action.Deposit ? Action.Withdraw : Action.Deposit);
   }
 
@@ -177,7 +204,11 @@ export const DepositContent: React.FC<DepositContentProps> = ({
         solWallet?.address || "",
         eclipseRpc,
       );
-      const balanceAsEther = formatEther(BigInt(balance * 10 ** 18));
+      // Whole lamports: BigInt throws on the fractions that float math leaves
+      // in small balances.
+      const lamports = Math.round(balance * 10 ** 9);
+      if (!cancelled) setEclipseLamports(lamports);
+      const balanceAsEther = formatEther(BigInt(lamports) * BigInt(10 ** 9));
       const formattedEtherBalance = balanceAsEther.includes(".")
         ? balanceAsEther.slice(0, balanceAsEther.indexOf(".") + 5)
         : balanceAsEther;
@@ -217,6 +248,23 @@ export const DepositContent: React.FC<DepositContentProps> = ({
   }, [userWallets, client, action]);
 
   const submitWithdraw = async () => {
+    // The balance was read when the form opened; it may have changed since.
+    try {
+      const balance = await getWalletBalance(solWallet?.address || "", eclipseRpc);
+      const lamports = Math.round(balance * 10 ** 9);
+      setEclipseLamports(lamports);
+      if (parseFloat(amountEther as string) > maxWithdrawalEth(lamports, isMainnet)) {
+        return;
+      }
+    } catch (error) {
+      console.error("Failed to refresh the Eclipse balance", error);
+    }
+    if (isInstantOnly) {
+      // The percentage buttons can give more decimals than ETH on Eclipse has.
+      const [whole, decimals = ""] = String(amountEther).split(".");
+      onInstantWithdraw(`${whole}.${decimals.slice(0, 9)}`);
+      return;
+    }
     setIsWithdrawFlowOpen(true);
   };
 
@@ -285,7 +333,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
       return "submit-button disabled";
     }
 
-    if (parseFloat(amountEther as string) > balanceEther) {
+    if (isOverBalance) {
       return "submit-button alarm";
     }
     return "submit-button";
@@ -314,8 +362,19 @@ export const DepositContent: React.FC<DepositContentProps> = ({
       return "Amount too low to cover the relayer fee";
     }
 
-    if (parseFloat(amountEther as string) > balanceEther) {
+    if (isOverBalance) {
+      // Enough for the amount itself, but not for the fees on top of it.
+      if (
+        action === Action.Withdraw &&
+        eclipseLamports !== null &&
+        parseFloat(amountEther as string) <= eclipseLamports / 10 ** 9
+      ) {
+        return `Max amount ${maxWithdrawal} ETH`;
+      }
       return "Insufficient Funds";
+    }
+    if (isInstantOnly) {
+      return "Continue with Instant";
     }
 
     return action;
@@ -354,6 +413,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
         }
       }}
       walletChain="SOL"
+      maxAmountEther={maxWithdrawal}
       showConnect={!solWallet && isSolDisconnected && !isEvmDisconnected}
       wallet={solWallet}
       balanceEther={balanceEther}
@@ -389,14 +449,24 @@ export const DepositContent: React.FC<DepositContentProps> = ({
           {action === Action.Deposit && (
             <ExtendedDetails
               amountEther={amountEther}
+              minAmount={MIN_ACTION_AMOUNT}
               target="Eclipse"
               feeInEth={gasPrice && DEPOSIT_TX_GAS_LIMIT * (gasPrice / 10 ** 9)}
             />
           )}
 
-          {action === Action.Withdraw && (
+          {isInstantOnly && (
+            <div className="tx-sum !h-[auto] px-[14px] py-[12px] text-center text-[14px] text-[#ffffff99]">
+              The standard bridge needs at least {MAINNET_PROGRAM_MIN_WITHDRAWAL}{" "}
+              ETH. Use Instant for smaller amounts: it takes seconds, with no
+              claim step. You&apos;ll see the fee before you confirm.
+            </div>
+          )}
+
+          {action === Action.Withdraw && !isInstantOnly && (
             <ExtendedDetails
               amountEther={amountEther}
+              minAmount={MIN_ACTION_AMOUNT}
               target="Ethereum"
               feeInEth={WITHDRAW_TX_FEE}
             />
