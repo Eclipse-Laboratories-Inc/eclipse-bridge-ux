@@ -49,9 +49,14 @@ function directionOf(from?: Token, to?: Token): Direction | null {
   return null;
 }
 
-export interface RelaySwapWidgetContentProps {}
+export interface RelaySwapWidgetContentProps {
+  /** Open on withdrawing this much ETH from Eclipse to Ethereum. */
+  withdrawAmount?: string;
+}
 
-export const RelaySwapWidget: React.FC<RelaySwapWidgetContentProps> = ({}) => {
+export const RelaySwapWidget: React.FC<RelaySwapWidgetContentProps> = ({
+  withdrawAmount,
+}) => {
   const { setShowAuthFlow, primaryWallet } = useDynamicContext();
   const { linkedWallets, wallets } = useLinkedWallets();
   const onLinkNewWallet = useOnLinkNewWallet();
@@ -60,8 +65,12 @@ export const RelaySwapWidget: React.FC<RelaySwapWidgetContentProps> = ({}) => {
   const relayClient = useRelayClient();
   const { canDeposit } = useNetwork();
 
-  const [fromToken, setFromToken] = useState<Token | undefined>(ETHEREUM_ETH);
-  const [toToken, setToToken] = useState<Token | undefined>(ECLIPSE_ETH);
+  const [fromToken, setFromToken] = useState<Token | undefined>(
+    withdrawAmount ? ECLIPSE_ETH : ETHEREUM_ETH,
+  );
+  const [toToken, setToToken] = useState<Token | undefined>(
+    withdrawAmount ? ETHEREUM_ETH : ECLIPSE_ETH,
+  );
   const direction = directionOf(fromToken, toToken);
 
   // While deposits are disabled (the shutdown), open on withdraw. canDeposit
@@ -129,6 +138,7 @@ export const RelaySwapWidget: React.FC<RelaySwapWidgetContentProps> = ({}) => {
       <SwapWidget
         onConnectWallet={() => setShowAuthFlow(true)}
         lockChainId={ECLIPSE_CHAIN_ID}
+        defaultAmount={withdrawAmount}
         fromToken={fromToken}
         setFromToken={setFromToken}
         toToken={toToken}
