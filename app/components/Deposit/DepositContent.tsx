@@ -449,6 +449,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
           {action === Action.Deposit && (
             <ExtendedDetails
               amountEther={amountEther}
+              minAmount={MIN_ACTION_AMOUNT}
               target="Eclipse"
               feeInEth={gasPrice && DEPOSIT_TX_GAS_LIMIT * (gasPrice / 10 ** 9)}
             />
@@ -465,6 +466,7 @@ export const DepositContent: React.FC<DepositContentProps> = ({
           {action === Action.Withdraw && !isInstantOnly && (
             <ExtendedDetails
               amountEther={amountEther}
+              minAmount={MIN_ACTION_AMOUNT}
               target="Ethereum"
               feeInEth={WITHDRAW_TX_FEE}
             />

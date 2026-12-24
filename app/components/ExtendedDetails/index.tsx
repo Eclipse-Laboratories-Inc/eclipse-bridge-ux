@@ -3,7 +3,6 @@ import { EthereumDataContext } from "@/app/context";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 import "./styles.css";
-import { MIN_DEPOSIT_AMOUNT, MIN_WITHDRAWAL_AMOUNT } from "../constants";
 import { useNetwork } from "@/app/contexts/NetworkContext";
 import MotionNumber from "motion-number";
 import { estimateRelayerFeeEth, formatEth } from "@/lib/withdrawFees";
@@ -12,6 +11,8 @@ export interface ExtendedDetailsProps {
   amountEther: undefined | string | number;
   target: "Eclipse" | "Ethereum";
   feeInEth: number | null;
+  /** Smallest amount that can be sent; below it, Receive shows 0. */
+  minAmount: number;
 }
 
 const TimeIcon: React.FC = () => {
@@ -100,6 +101,7 @@ const ExtendedDetails: React.FC<ExtendedDetailsProps> = ({
   amountEther,
   target,
   feeInEth,
+  minAmount,
 }) => {
   const [gasPrice, ethPrice] = useContext(EthereumDataContext) ?? [null, null];
   const parsedAmount =
@@ -107,16 +109,18 @@ const ExtendedDetails: React.FC<ExtendedDetailsProps> = ({
   const amountEth = parsedAmount && !isNaN(parsedAmount) ? parsedAmount : 0;
   const { waitingPeriod } = useNetwork();
   const isWithdraw = target === "Ethereum";
-  const minAmount = isWithdraw ? MIN_WITHDRAWAL_AMOUNT : MIN_DEPOSIT_AMOUNT;
   const hasValidAmount = amountEth >= minAmount;
 
   // Withdrawals: the relayer fee comes out of the amount on claim.
   const relayerFeeEth = isWithdraw && gasPrice ? estimateRelayerFeeEth(gasPrice) : null;
-  const receiveEth = isWithdraw
-    ? relayerFeeEth !== null && amountEth > 0
-      ? Math.max(amountEth - relayerFeeEth, 0)
-      : 0
-    : amountEth;
+  // Nothing is received for an amount that is too small to send.
+  const receiveEth = !hasValidAmount
+    ? 0
+    : isWithdraw
+      ? relayerFeeEth !== null
+        ? Math.max(amountEth - relayerFeeEth, 0)
+        : 0
+      : amountEth;
   const totalFeeEth = relayerFeeEth !== null ? relayerFeeEth + (feeInEth ?? 0) : null;
   const [showFees, setShowFees] = useState(false);
 
